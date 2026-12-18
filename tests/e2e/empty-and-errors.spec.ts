@@ -9,31 +9,31 @@ const fail = (code: string, message: string, status = 503, retryAfterSec?: numbe
 
 test.describe("empty states", () => {
   test("every list explains itself and offers the next step", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.getByText("No projects yet")).toBeVisible();
-    await page.goto("/projects");
+    await page.goto("/app/projects");
     await expect(page.getByText("No projects yet")).toBeVisible();
     await expect(page.getByRole("link", { name: "Describe an idea" })).toBeVisible();
-    await page.goto("/library");
+    await page.goto("/app/library");
     await expect(page.getByText("No prompts yet")).toBeVisible();
-    await page.goto("/templates");
+    await page.goto("/app/templates");
     await expect(page.getByText("Nothing saved yet")).toBeVisible();
     await expect(page.getByText("Product announcement email")).toBeVisible();
   });
 
   test("an unknown project shows a recoverable message", async ({ page }) => {
-    await page.goto("/project/does-not-exist");
+    await page.goto("/app/project/does-not-exist");
     await expect(page.getByText("This project isn't on this device")).toBeVisible();
     await page.getByRole("link", { name: "Go to My Projects" }).click();
-    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page).toHaveURL(/\/app\/projects$/);
   });
 
   test("upgrade page is honest and has working links", async ({ page }) => {
-    await page.goto("/upgrade");
+    await page.goto("/app/upgrade");
     await expect(page.getByRole("heading", { name: "Upgrade to Pro" })).toBeVisible();
     await expect(page.getByText(/no paid plan, no checkout and no account/i)).toBeVisible();
     await page.getByRole("link", { name: /Back to the workspace/ }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/app$/);
   });
 
   test("unknown route has a 404 page", async ({ page }) => {
@@ -44,11 +44,11 @@ test.describe("empty states", () => {
 
 test.describe("input validation", () => {
   test("too-short and too-long descriptions are explained and block submit", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("hi");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await expect(alertBox(page)).toContainText("a few more words");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/app$/);
     await idea(page).fill("x ".repeat(2100));
     await expect(page.getByText(/over the limit/)).toBeVisible();
     await page.getByRole("button", { name: "Understand my idea" }).click();
@@ -62,7 +62,7 @@ test.describe("error states", () => {
   test("analysis failure keeps the description and recovers on retry", async ({ page }) => {
     let calls = 0;
     await page.route("**/api/ai/analyze", (route) => (++calls === 1 ? route.fulfill(fail("provider_error", "The AI provider is busy. Please try again shortly.", 502)) : route.continue()));
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await page.waitForURL(/\/project\//);
@@ -74,7 +74,7 @@ test.describe("error states", () => {
 
   test("AI not configured is explained in plain language", async ({ page }) => {
     await page.route("**/api/ai/analyze", (route) => route.fulfill(fail("not_configured", "No AI provider is configured.")));
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await expect(alertBox(page)).toContainText("AI isn't set up on this server yet");
@@ -82,7 +82,7 @@ test.describe("error states", () => {
 
   test("rate limiting shows the wait time", async ({ page }) => {
     await page.route("**/api/ai/analyze", (route) => route.fulfill(fail("rate_limited", "slow down", 429, 17)));
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await expect(alertBox(page)).toContainText("17 seconds");
@@ -91,7 +91,7 @@ test.describe("error states", () => {
   test("network failure is reported and retry succeeds once back online", async ({ page }) => {
     let offline = true;
     await page.route("**/api/ai/analyze", (route) => (offline ? route.abort("failed") : route.continue()));
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await expect(alertBox(page)).toContainText("Couldn't reach the server");
@@ -102,7 +102,7 @@ test.describe("error states", () => {
 
   test("a malformed server response is handled", async ({ page }) => {
     await page.route("**/api/ai/analyze", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, data: { nonsense: true }, meta: { provider: "mock", kind: "mock" } }) }));
-    await page.goto("/");
+    await page.goto("/app");
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await expect(alertBox(page)).toContainText("not in the expected format");

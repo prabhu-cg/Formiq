@@ -104,7 +104,7 @@ function QuestionForm({
                   key={o.id}
                   className={cn(
                     "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--state-hover)] has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
-                    on && "border-primary bg-accent text-accent-foreground hover:bg-accent",
+                    on && "border-primary bg-primary-soft text-foreground hover:bg-primary-soft",
                   )}
                 >
                   <input
@@ -142,14 +142,14 @@ function QuestionForm({
           className="mt-1.5 max-w-[var(--measure)]"
         />
         {question.suggestedAnswer && !hasInput && (
-          <button type="button" onClick={useSuggestion} className="mt-2 text-sm font-semibold text-primary hover:underline">
+          <button type="button" onClick={useSuggestion} className="mt-2 text-sm font-semibold text-primary-text hover:underline">
             Use the suggestion: “{question.suggestedAnswer}”
           </button>
         )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Button type="submit" size="lg" className="h-9 px-4 font-bold" disabled={!hasInput}>
+        <Button type="submit" size="lg" disabled={!hasInput}>
           {editing ? "Save and continue" : "Next"} <ArrowRight data-icon="inline-end" />
         </Button>
         <Button type="button" variant="outline" onClick={onUnknown} title="Formiq will use a sensible default and label it as an assumption">
@@ -179,7 +179,7 @@ function SoFar({ intent, session, onEdit }: { project: Project; intent: IntentAn
   const resolved = new Set(session.pool.filter((q) => session.answers[q.id]).map((q) => q.topic));
   const open = intent.missingInformation.filter((m) => (m.impact === "critical" || m.impact === "high") && !resolved.has(m.topic));
   return (
-    <div className="space-y-6 rounded-lg border bg-panel p-4 sm:p-5">
+    <div className="space-y-6 rounded-2xl border bg-panel p-4 sm:p-5">
       <div>
         <h3 className="text-base font-bold">What I have so far</h3>
         <Tally className="mt-1.5" confirmed={said} inferred={inferred} assumed={assumed} />
@@ -216,7 +216,7 @@ function SoFar({ intent, session, onEdit }: { project: Project; intent: IntentAn
                       <p className="mt-1 flex items-start gap-2 text-sm">
                         {a.status === "answered" && <ProvenanceBadge value="confirmed" className="mt-0.5" />}
                         {a.status === "unknown" && <ProvenanceBadge value="assumption" className="mt-0.5" />}
-                        {a.status === "skipped" && <span className="mt-0.5 inline-flex h-5 items-center rounded-[4px] bg-muted px-1.5 text-xs font-bold text-muted-foreground">Skipped</span>}
+                        {a.status === "skipped" && <span className="mt-0.5 inline-flex h-5 items-center rounded-full bg-muted px-1.5 text-xs font-bold text-muted-foreground">Skipped</span>}
                         <span className={cn("min-w-0 break-words", a.status === "skipped" && "text-muted-foreground")}>
                           {a.status === "unknown" ? q.defaultAssumption ?? "A sensible default" : a.status === "skipped" ? "Left out" : describeAnswer(a)}
                         </span>
@@ -324,7 +324,7 @@ export function DiscoveryStage({
                 You answered {prog.answered} question{prog.answered === 1 ? "" : "s"}. Next I&rsquo;ll build a blueprint you can read through and edit before any prompt is written.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2">
-                <Button size="lg" className="h-9 px-4 font-bold" onClick={onBuild} disabled={busy !== null}>
+                <Button size="lg" onClick={onBuild} disabled={busy !== null}>
                   {busy === "blueprint" ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
                   Build my blueprint <ArrowRight data-icon="inline-end" />
                 </Button>

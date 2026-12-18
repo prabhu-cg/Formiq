@@ -122,7 +122,7 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
 
           {!editing && (
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Button size="lg" className="h-9 px-4 font-bold" onClick={() => void copy()}>
+              <Button size="lg" onClick={() => void copy()}>
                 {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
                 {copied ? "Copied" : "Copy prompt"}
               </Button>
@@ -158,13 +158,13 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
                 </div>
               </div>
             ) : (
-              <pre tabIndex={0} aria-label="Generated prompt text" className="prompt-text max-h-[30rem] min-h-48 overflow-auto rounded-lg border bg-panel p-4 break-words whitespace-pre-wrap">{active.text}</pre>
+              <pre tabIndex={0} aria-label="Generated prompt text" className="prompt-text max-h-[30rem] min-h-48 overflow-auto rounded-2xl border bg-panel p-4 break-words whitespace-pre-wrap">{active.text}</pre>
             )}
           </div>
 
           {error && <p role="alert" className="mt-3 text-sm font-medium text-destructive">{error}</p>}
           {notes && (
-            <div role="status" className="mt-3 rounded-lg border bg-panel p-3 text-sm">
+            <div role="status" className="mt-3 rounded-xl border bg-panel p-3 text-sm">
               <p className="font-semibold">AI refinement applied. Your previous version is kept below.</p>
               {notes.lines.length > 0 && <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">{notes.lines.map((n, i) => <li key={i}>{n}</li>)}</ul>}
               {notes.mock && <MockNotice className="mt-2" />}

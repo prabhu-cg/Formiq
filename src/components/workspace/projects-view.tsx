@@ -24,7 +24,7 @@ export function ProjectsView() {
         title="My Projects"
         description="Everything you've started, saved on this device. Pick one up where you left off."
         actions={
-          <LinkButton href="/">New project</LinkButton>
+          <LinkButton href="/app">New project</LinkButton>
         }
       />
       {error ? (
@@ -34,7 +34,7 @@ export function ProjectsView() {
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
         </div>
       ) : projects && projects.length === 0 ? (
-        <EmptyState icon={FolderOpen} title="No projects yet" action={<LinkButton href="/">Describe an idea</LinkButton>}>
+        <EmptyState icon={FolderOpen} title="No projects yet" action={<LinkButton href="/app">Describe an idea</LinkButton>}>
           Start with a rough idea. Formiq saves your progress automatically, so you can close the tab and come back.
         </EmptyState>
       ) : (

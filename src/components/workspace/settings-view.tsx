@@ -130,7 +130,7 @@ function Backup() {
       <p className="text-sm text-muted-foreground">A backup is a single JSON file with your projects, prompts and starting points. Files you restore are checked and cleaned before anything is saved.</p>
       {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
       {pending && (
-        <div className="rounded-lg border bg-panel p-4" role="region" aria-label="Restore options">
+        <div className="rounded-2xl border bg-panel p-4" role="region" aria-label="Restore options">
           <p className="font-bold">{pending.name}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Found {pending.data.projects.length} project{pending.data.projects.length === 1 ? "" : "s"} and {pending.data.templates.length} starting point{pending.data.templates.length === 1 ? "" : "s"}
@@ -173,8 +173,8 @@ export function SettingsView() {
       <PageHeader title="Settings" description="Everything here is stored on this device." />
 
       <Section id="appearance" title="Appearance">
-        <Row label="Theme" hint="System follows your device setting.">
-          {mounted && <Segmented label="Theme" value={(theme as Settings["theme"]) ?? "system"} onChange={setThemePref} options={[{ value: "system", label: "System" }, { value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />}
+        <Row label="Theme" hint="Light paper or dark. Your choice is remembered on this device.">
+          {mounted && <Segmented label="Theme" value={theme === "dark" ? "dark" : "light"} onChange={setThemePref} options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />}
         </Row>
       </Section>
 
@@ -228,7 +228,7 @@ export function SettingsView() {
           destructive
           onConfirm={async () => {
             await deleteAllData();
-            setTheme("system");
+            setTheme("light");
             toast.success("All local data deleted");
           }}
         />

@@ -78,7 +78,7 @@ export function ProjectMenu({ project, onDeleted }: { project: Project; onDelete
           <MoreHorizontal />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onClick={() => router.push(`/project/${project.id}`)}>
+          <DropdownMenuItem onClick={() => router.push(`/app/project/${project.id}`)}>
             <FolderOpen /> Open
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setRenaming(true)}>
@@ -124,7 +124,7 @@ export function ProjectRow({ project, compact }: { project: Project; compact?: b
   return (
     <li className="flex items-start gap-3 py-3.5">
       <div className="min-w-0 flex-1">
-        <Link href={`/project/${project.id}`} className="block truncate font-bold hover:underline">
+        <Link href={`/app/project/${project.id}`} className="block truncate font-bold hover:underline">
           {project.name}
         </Link>
         {!compact && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{truncate(project.originalDescription.replace(/\s+/g, " "), 140)}</p>}

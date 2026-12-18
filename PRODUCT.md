@@ -19,14 +19,20 @@ Formiq (tagline: "Think clearly. Instruct intelligently.") turns vague, incomple
 Intelligent requirements discovery before prompt generation. Not a prompt template marketplace. Explicit separation of explicit / inferred / assumed / unknown information, with visible confidence.
 
 ## Operating Context
-Local-first: projects live in the user's browser (IndexedDB); no account required; JSON backup and restore. AI calls go through server-side routes only; a deterministic mock provider exists for development and tests and is always labelled as mock; production never silently falls back to mock. The quality score is a deterministic instruction-quality assessment, never a prediction of AI performance. Target prompt formats: general, ChatGPT-ready, Claude-ready, Gemini-ready (formatting profiles only; no performance claims).
-Production: Vercel with the AI Gateway as the AI provider (openai-compatible provider type). User-confirmed.
+Production runs the deterministic mock AI provider, set explicitly and labelled "Mock AI" everywhere it appears (user-confirmed for the first deployment at getformiq.vercel.app). Local-first: projects live in the user's browser (IndexedDB); no account required; JSON backup and restore. AI calls go through server-side routes only; a deterministic mock provider exists for development and tests and is always labelled as mock; production never silently falls back to mock. The quality score is a deterministic instruction-quality assessment, never a prediction of AI performance. Target prompt formats: general, ChatGPT-ready, Claude-ready, Gemini-ready (formatting profiles only; no performance claims).
+Intended live provider: Vercel AI Gateway (openai-compatible provider type); not yet configured. User-confirmed.
 
 ## Capabilities and Constraints
 Navigation: Home/Workspace, My Projects, Prompt Library, Templates, Settings, Upgrade to Pro (placeholder; no payments in V1.0). Discovery depth: Quick, Balanced (default), Thorough. Every question supports choices, free text, suggested answer, "I don't know", "Skip", back navigation and editing earlier answers. Blueprint sections: overview, context, requirements, execution instructions, quality criteria, output preferences; all editable. Templates are starting-point ideas for the description, not prompts. No mandatory registration, no paid infrastructure, no payment processing in V1.0.
 
 ## Brand Commitments
-Name: Formiq. Tagline: "Think clearly. Instruct intelligently." Primary input placeholder: "Describe what you want to achieve. It doesn't have to be perfect." Primary CTA: "Understand my idea". User-stated binding visual constraints: modern professional SaaS; minimalist and clean; strong information hierarchy; generous whitespace; neutral foundation with a subtle accent; no excessive gradients; no unnecessary animation; no generic AI-generated styling; avoid excessive rounded cards; Manrope preferred with Inter fallback; light and dark themes.
+Name: Formiq. Tagline: "Think clearly. Instruct intelligently." Primary input placeholder: "Describe what you want to achieve. It doesn't have to be perfect." Primary CTA: "Understand my idea".
+
+Visual world (user-pinned, replaces the earlier teal system): Ordo's design system, "White Paper on a Butter Desk", from https://github.com/prabhu-cg/Ordo/blob/main/DESIGN.md. Work happens on white paper; the chrome (sidebar, drawers, dialog headers, page wash) is a pale butter desk; a single amber voice marks the one thing to do next. Newsreader 500 for h1/h2, DM Sans for UI, pill buttons, hairline borders, no gradients, no second accent, no solid red buttons, no amber body text, no white text on amber. Light or dark chosen by the user, no system option. Formiq keeps its own wordmark and mark (the Ordo logo is not reused).
+
+Surfaces: the app lives under /app; a marketing website (landing at / and a /privacy page) sits at the root of the same deployment. The landing page's lead structure was chosen by the user: "The Sheet That Fills In".
+
+Home / Workspace spec words that pin the first surface: "Prominent idea input", "Clear primary action", "Example descriptions", "Optional category shortcuts", "Recent projects", "Empty state".
 
 ## Evidence on Hand
 No logo, testimonials, customer names, pricing or benchmarks exist. None may be fabricated. Upgrade to Pro describes no committed features or prices.

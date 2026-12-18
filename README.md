@@ -1,6 +1,10 @@
+<img src="public/formiq-logo.svg" alt="Formiq logo" width="56" />
+
 # Formiq
 
 **Think clearly. Instruct intelligently.**
+
+Live: **https://getformiq.vercel.app** (runs a labelled Mock AI; see Deploying).
 
 Formiq turns a vague idea into a precise, structured AI prompt. Instead of handing you a template, it works out what you mean, asks only the questions that would change the result, builds an editable blueprint, and then writes the prompt from that blueprint.
 
@@ -18,7 +22,7 @@ No account is needed. Projects live in your browser (IndexedDB). JSON backup and
 ```bash
 npm install
 cp .env.example .env.local      # AI_PROVIDER=mock works out of the box
-npm run dev                     # http://localhost:3000
+npm run dev                     # marketing site: http://localhost:3000  ·  app: http://localhost:3000/app
 ```
 
 Requires Node 20.19+ (developed on Node 24).
@@ -33,7 +37,7 @@ Requires Node 20.19+ (developed on Node 24).
 | `npm run lint` | ESLint |
 | `npm test` | Vitest: unit and integration tests (103) |
 | `npm run test:coverage` | Same, with V8 coverage |
-| `npm run test:e2e` | Playwright: builds the app, serves it with the mock provider, runs 31 browser tests including axe accessibility scans (first run: `npx playwright install chromium`) |
+| `npm run test:e2e` | Playwright: builds the app, serves it with the mock provider, runs 43 browser tests including axe accessibility scans (first run: `npx playwright install chromium`) |
 
 ## Environment variables
 
@@ -63,7 +67,7 @@ src/
   providers/         AI abstraction: mock, openai-compatible, anthropic; env validation; runner (timeout, retry, repair)
   server/            API handler, guard (origin + client header), rate limit, usage hooks, task registry
   components/        shell, common, workspace, project (stages), ui (shadcn/ui on Base UI)
-  app/               Routes and design tokens (globals.css)
+  app/               Routes and design tokens (globals.css): (marketing)/ landing + privacy at /, app/ is the product under /app, api/ the AI routes
 tests/               unit/, integration/, e2e/
 ```
 
@@ -90,6 +94,8 @@ tests/               unit/, integration/, e2e/
 
 ## Deploying to Vercel
 
+The repo includes `vercel.json` pinning `framework: nextjs` (projects created from the CLI default to the "Other" preset and would serve 404s). The current production project is `getformiq` and sets `AI_PROVIDER=mock` explicitly.
+
 1. Push the repo and import it in Vercel (framework: Next.js; no build settings to change).
 2. Add environment variables (Project → Settings → Environment Variables), for example for the AI Gateway:
    - `AI_PROVIDER=openai-compatible`
@@ -107,7 +113,7 @@ Built to WCAG 2.2 AA: full keyboard operation, visible focus, a skip link, label
 
 ## Design
 
-Product and design context: [`PRODUCT.md`](PRODUCT.md), [`DESIGN.md`](DESIGN.md). Tokens (colour, type scale, spacing, radius, shadow, component states, breakpoints) live in `src/app/globals.css`.
+Product and design context: [`PRODUCT.md`](PRODUCT.md), [`DESIGN.md`](DESIGN.md). The visual system is Ordo's "White Paper on a Butter Desk" (white paper work surfaces on a butter-cream desk, Newsreader + DM Sans, one amber action). Tokens (colour, type scale, spacing, radius, shadow, component states, breakpoints) live in `src/app/globals.css`. The logo is `public/formiq-logo.svg`; favicon, Apple icon and social card are generated from it (`src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `opengraph-image.png`).
 
 ## Scope
 

@@ -33,7 +33,7 @@ export function PageBody({ children, wide, className }: { children: ReactNode; w
 
 export function EmptyState({ icon: Icon, title, children, action, className }: { icon: React.ElementType; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-start gap-3 rounded-lg border border-dashed px-5 py-7", className)}>
+    <div className={cn("flex flex-col items-start gap-3 rounded-2xl border border-dashed px-5 py-7", className)}>
       <span className="grid size-9 place-items-center rounded-md bg-muted text-muted-foreground">
         <Icon className="size-[1.125rem]" aria-hidden />
       </span>
@@ -72,7 +72,7 @@ export function Busy({ label }: { label: string }) {
 /** Shown wherever AI-derived content appears and the provider is the deterministic mock. */
 export function MockNotice({ className }: { className?: string }) {
   return (
-    <p className={cn("inline-flex items-center gap-1.5 rounded-[4px] bg-warn-bg px-2 py-1 text-xs font-semibold text-warn", className)}>
+    <p className={cn("inline-flex items-center gap-1.5 rounded-full bg-warn-bg px-2 py-1 text-xs font-semibold text-warn", className)}>
       <FlaskConical className="size-3.5" aria-hidden />
       Mock AI: rule-based results for development, not from a live model.
     </p>

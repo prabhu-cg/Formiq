@@ -70,13 +70,13 @@ describe("project storage", () => {
     await deleteAllData();
     expect(await listProjects()).toEqual([]);
     expect(await listTemplates()).toEqual([]);
-    expect((await getSettings()).theme).toBe("system");
+    expect((await getSettings()).theme).toBe("light");
   });
 });
 
 describe("settings & templates", () => {
   it("returns defaults and persists changes", async () => {
-    expect(await getSettings()).toMatchObject({ theme: "system", defaultDepth: "balanced", defaultTarget: "general", onboardingDismissed: false });
+    expect(await getSettings()).toMatchObject({ theme: "light", defaultDepth: "balanced", defaultTarget: "general", onboardingDismissed: false });
     await saveSettings({ defaultDepth: "thorough", onboardingDismissed: true });
     expect(await getSettings()).toMatchObject({ defaultDepth: "thorough", onboardingDismissed: true });
   });

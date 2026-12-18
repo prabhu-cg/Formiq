@@ -79,7 +79,7 @@ export function IdeaComposer({ value, onChange }: { value: string; onChange: (v:
     setBusy(true);
     try {
       const p = await createProject({ description: text, depth, targetFormat: settings.defaultTarget });
-      router.push(`/project/${p.id}`);
+      router.push(`/app/project/${p.id}`);
     } catch (e) {
       setBusy(false);
       setError((e as Error).message || "Couldn't start the project. Please try again.");

@@ -117,7 +117,7 @@ export function ProjectPage({ id }: { id: string }) {
   if (load.status === "missing") {
     return (
       <div className="mx-auto max-w-[46rem] px-4 py-10 sm:px-6">
-        <EmptyState icon={FolderX} title="This project isn't on this device" action={<LinkButton href="/projects">Go to My Projects</LinkButton>}>
+        <EmptyState icon={FolderX} title="This project isn't on this device" action={<LinkButton href="/app/projects">Go to My Projects</LinkButton>}>
           It may have been deleted, or it was created in another browser. If you have a backup file, restore it from Settings.
         </EmptyState>
       </div>
@@ -254,7 +254,7 @@ export function ProjectPage({ id }: { id: string }) {
     <div>
       <div className="border-b bg-background">
         <div className="mx-auto flex max-w-[78rem] items-center gap-3 px-4 pt-4 pb-2.5 sm:px-6 lg:px-10">
-          <Link href="/projects" aria-label="Back to My Projects" className="grid size-8 shrink-0 place-items-center rounded-md border text-muted-foreground hover:bg-[var(--state-hover)]">
+          <Link href="/app/projects" aria-label="Back to My Projects" className="grid size-8 shrink-0 place-items-center rounded-md border text-muted-foreground hover:bg-[var(--state-hover)]">
             <ChevronLeft className="size-4" aria-hidden />
           </Link>
           <h1 className="min-w-0 flex-1 truncate text-lg leading-tight">{project.name}</h1>
@@ -271,7 +271,7 @@ export function ProjectPage({ id }: { id: string }) {
                   try {
                     await flush();
                     const c = await duplicateProject(project.id);
-                    toast.success("Duplicated", { action: { label: "Open copy", onClick: () => router.push(`/project/${c.id}`) } });
+                    toast.success("Duplicated", { action: { label: "Open copy", onClick: () => router.push(`/app/project/${c.id}`) } });
                   } catch (e) {
                     toast.error((e as Error).message);
                   }
@@ -331,7 +331,7 @@ export function ProjectPage({ id }: { id: string }) {
           discardPending();
           await deleteProject(project.id);
           toast.success("Project deleted");
-          router.push("/projects");
+          router.push("/app/projects");
         }}
       />
       <ConfirmDialog

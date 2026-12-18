@@ -18,7 +18,7 @@ function Onboarding() {
   const { settings, ready, update } = useSettings();
   if (!ready || settings.onboardingDismissed) return null;
   return (
-    <section aria-labelledby="how-it-works" className="rounded-lg border bg-panel p-4">
+    <section aria-labelledby="how-it-works" className="rounded-2xl border bg-panel p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 id="how-it-works" className="text-base font-bold">How Formiq works</h2>
         <Button variant="ghost" size="icon-sm" aria-label="Dismiss how it works" onClick={() => update({ onboardingDismissed: true })}>
@@ -44,7 +44,7 @@ function RecentProjects({ limit = 5 }: { limit?: number }) {
           Recent projects
         </h2>
         {projects && projects.length > limit && (
-          <Link href="/projects" className="text-sm font-semibold text-primary hover:underline">
+          <Link href="/app/projects" className="text-sm font-semibold text-primary-text hover:underline">
             View all {projects.length}
           </Link>
         )}
@@ -112,7 +112,7 @@ export function Workspace() {
                     <span className="block font-bold group-hover:underline">{ex.title}</span>
                     <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{ex.text}</span>
                   </span>
-                  <span className="mt-0.5 shrink-0 text-sm font-semibold text-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:opacity-100">
+                  <span className="mt-0.5 shrink-0 text-sm font-semibold text-primary-text opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-sm:opacity-100">
                     Use <ArrowRight className="inline size-3.5" aria-hidden />
                   </span>
                 </button>
@@ -128,8 +128,8 @@ export function Workspace() {
                 aria-pressed={category === c}
                 onClick={() => setCategory(c)}
                 className={cn(
-                  "h-7 rounded-md border px-2.5 text-sm font-semibold transition-colors hover:bg-[var(--state-hover)]",
-                  category === c && "border-primary bg-accent text-accent-foreground hover:bg-accent",
+                  "h-8 rounded-full border border-border-strong px-3.5 text-sm font-semibold transition-colors hover:bg-secondary",
+                  category === c && "border-primary bg-primary-soft text-foreground hover:bg-primary-soft",
                 )}
               >
                 {c === "all" ? "All" : CATEGORY_LABEL[c]}

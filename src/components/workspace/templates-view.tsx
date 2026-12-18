@@ -16,7 +16,7 @@ import { deleteTemplate, listTemplates, saveTemplate } from "@/storage/settings"
 import { CATEGORY_ORDER, EXAMPLES } from "./examples";
 import { LayoutTemplate } from "lucide-react";
 
-const href = (text: string) => `/?idea=${encodeURIComponent(text)}`;
+const href = (text: string) => `/app?idea=${encodeURIComponent(text)}`;
 
 export function TemplatesView() {
   const [cat, setCat] = useState<string>("all");
@@ -65,7 +65,7 @@ export function TemplatesView() {
         </div>
         {adding && (
           <form
-            className="mt-3 grid max-w-xl gap-3 rounded-lg border bg-panel p-4"
+            className="mt-3 grid max-w-xl gap-3 rounded-2xl border bg-panel p-4"
             onSubmit={(e) => {
               e.preventDefault();
               void add();
@@ -118,7 +118,7 @@ export function TemplatesView() {
               type="button"
               aria-pressed={cat === c}
               onClick={() => setCat(c)}
-              className={cn("h-7 rounded-md border px-2.5 text-xs font-semibold transition-colors hover:bg-[var(--state-hover)]", cat === c && "border-primary bg-accent text-accent-foreground hover:bg-accent")}
+              className={cn("h-8 rounded-full border border-border-strong px-3.5 text-sm font-semibold transition-colors hover:bg-secondary", cat === c && "border-primary bg-primary-soft text-foreground hover:bg-primary-soft")}
             >
               {c === "all" ? "All" : CATEGORY_LABEL[c]}
             </button>
@@ -130,7 +130,7 @@ export function TemplatesView() {
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 font-bold">
                   {ex.title}
-                  <span className="rounded-[4px] bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">{CATEGORY_LABEL[ex.category]}</span>
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">{CATEGORY_LABEL[ex.category]}</span>
                 </p>
                 <p className="mt-0.5 max-w-[var(--measure)] text-sm text-muted-foreground">{ex.text}</p>
               </div>

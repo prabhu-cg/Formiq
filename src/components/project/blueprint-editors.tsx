@@ -24,7 +24,7 @@ export function SourceMenu({ value, onChange, subject }: { value: Source; onChan
       <DropdownMenuTrigger
         aria-label={`${m.label}. Change status of: ${subject}`}
         title={`${m.hint}. Click to change.`}
-        className={cn("inline-flex h-5 shrink-0 items-center gap-1 rounded-[4px] px-1.5 text-xs leading-none font-bold outline-offset-2 hover:brightness-95", m.cls)}
+        className={cn("inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-xs leading-none font-bold outline-offset-2 hover:brightness-95", m.cls)}
       >
         <Icon className="size-3" strokeWidth={2.6} aria-hidden />
         {m.label}

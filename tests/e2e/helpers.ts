@@ -5,7 +5,7 @@ export const idea = (page: Page) => page.getByRole("textbox", { name: /describe 
 
 /** Create a project from the workspace and wait for the Understand stage. */
 export async function startProject(page: Page, text = IDEA) {
-  await page.goto("/");
+  await page.goto("/app");
   await idea(page).fill(text);
   await page.getByRole("button", { name: "Understand my idea" }).click();
   await page.waitForURL(/\/project\//);

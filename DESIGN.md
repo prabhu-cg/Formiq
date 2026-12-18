@@ -1,293 +1,276 @@
 ---
 name: Formiq
-description: A worksheet that fills in as you answer; every line declares whether you said it, we inferred it, or we assumed it.
+description: White paper on a butter desk. A worksheet that fills in as you answer, every line marked You said, Inferred or Assumed.
 colors:
-  canvas: "oklch(0.988 0.003 225)"
-  ink: "oklch(0.21 0.018 235)"
-  surface: "oklch(1 0 0)"
-  panel: "oklch(0.964 0.006 225)"
-  panel-ink: "oklch(0.3 0.02 235)"
-  muted-ink: "oklch(0.46 0.018 235)"
-  hairline: "oklch(0.905 0.007 225)"
-  control-edge: "oklch(0.66 0.012 230)"
-  primary: "oklch(0.45 0.085 192)"
-  primary-ink: "oklch(0.99 0.005 190)"
-  selected-tint: "oklch(0.94 0.03 192)"
-  selected-ink: "oklch(0.32 0.07 195)"
-  focus-ring: "oklch(0.55 0.11 195)"
-  destructive: "oklch(0.5 0.19 27)"
-  destructive-ink: "oklch(0.99 0.004 27)"
-  ok: "oklch(0.45 0.1 155)"
-  ok-bg: "oklch(0.955 0.04 155)"
-  warn: "oklch(0.47 0.1 70)"
-  warn-bg: "oklch(0.96 0.05 85)"
-  info: "oklch(0.45 0.07 255)"
-  info-bg: "oklch(0.955 0.02 255)"
-  src-confirmed: "oklch(0.4 0.085 192)"
-  src-confirmed-bg: "oklch(0.945 0.03 192)"
-  src-inferred: "oklch(0.43 0.045 255)"
-  src-inferred-bg: "oklch(0.95 0.015 255)"
-  src-assumed: "oklch(0.45 0.1 70)"
-  src-assumed-bg: "oklch(0.955 0.05 85)"
-  dark-canvas: "oklch(0.175 0.012 235)"
-  dark-surface: "oklch(0.215 0.013 235)"
-  dark-panel: "oklch(0.205 0.012 235)"
-  dark-ink: "oklch(0.95 0.006 225)"
-  dark-primary: "oklch(0.8 0.1 190)"
+  paper: "#ffffff"
+  desk: "#fcfaf3"
+  sand: "#f8f4e4"
+  ink: "#4d4a4d"
+  charcoal: "#353335"
+  muted-ink: "#6b6b6b"
+  hairline: "#ece5cc"
+  hairline-strong: "#dccfa6"
+  field-edge: "#8a7f6e"
+  amber: "#e8b923"
+  ochre: "#826400"
+  logo-amber: "#D4A615"
+  amber-wash: "#faf4df"
+  success: "#146c43"
+  success-wash: "#e8f3ec"
+  info: "#1f5f9e"
+  info-wash: "#e8f0f8"
+  warning: "#8a5a00"
+  warning-wash: "#fbf1da"
+  destructive: "#b3261e"
+  destructive-wash: "#fbeceb"
+  dark-paper: "#1c1b19"
+  dark-desk: "#181716"
+  dark-page: "#141312"
+  dark-ink: "#e6e2da"
+  dark-charcoal: "#faf8f2"
+  dark-ochre: "#f0c94a"
 typography:
   display:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "2.125rem"
-    fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: "-0.012em"
-  headline:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.4375rem"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.012em"
-  title:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.1875rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.012em"
-  body:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 400
-    lineHeight: 1.55
-  ui:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8125rem"
+    fontFamily: "Newsreader, Iowan Old Style, Georgia, serif"
+    fontSize: "2.25rem"
     fontWeight: 500
-    lineHeight: 1.4
-  label:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
+    lineHeight: 1.15
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Newsreader, Iowan Old Style, Georgia, serif"
+    fontSize: "1.75rem"
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.9375rem"
     fontWeight: 600
-    lineHeight: 1.4
-  marker:
-    fontFamily: "Manrope, Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1
-  prompt:
-    fontFamily: "ui-monospace, SF Mono, SFMono-Regular, Menlo, Consolas, monospace"
+    lineHeight: 1.37
+  body:
+    fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.43
+  caption:
+    fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 400
-    lineHeight: 1.65
+    lineHeight: 1.38
+  label:
+    fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1.33
 rounded:
   sm: "4px"
   md: "6px"
-  lg: "7px"
-  xl: "10px"
+  lg: "8px"
+  xl: "12px"
+  card: "20px"
+  pill: "9999px"
 spacing:
-  rail: "68px"
+  header: "56px"
+  marketing-header: "64px"
   sidebar: "240px"
-  content-max: "736px"
+  rail: "68px"
   measure: "68ch"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-ink}"
-    rounded: "{rounded.lg}"
-    height: "36px"
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.charcoal}"
+    rounded: "{rounded.pill}"
+    height: "40px"
     padding: "0 16px"
   button-outline:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    height: "32px"
-    padding: "0 10px"
-  button-ghost:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    height: "32px"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.charcoal}"
+    rounded: "{rounded.pill}"
+    height: "40px"
+    padding: "0 16px"
+  button-destructive:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.destructive}"
+    rounded: "{rounded.pill}"
+    height: "40px"
   input:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.charcoal}"
     rounded: "{rounded.lg}"
-    height: "32px"
-    padding: "4px 10px"
+    height: "40px"
+    padding: "8px 12px"
+  card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "24px"
   provenance-confirmed:
-    backgroundColor: "{colors.src-confirmed-bg}"
-    textColor: "{colors.src-confirmed}"
-    rounded: "{rounded.sm}"
+    backgroundColor: "{colors.success-wash}"
+    textColor: "{colors.success}"
+    rounded: "{rounded.pill}"
     height: "20px"
     padding: "0 6px"
   provenance-inferred:
-    backgroundColor: "{colors.src-inferred-bg}"
-    textColor: "{colors.src-inferred}"
-    rounded: "{rounded.sm}"
+    backgroundColor: "{colors.info-wash}"
+    textColor: "{colors.info}"
+    rounded: "{rounded.pill}"
     height: "20px"
     padding: "0 6px"
   provenance-assumed:
-    backgroundColor: "{colors.src-assumed-bg}"
-    textColor: "{colors.src-assumed}"
-    rounded: "{rounded.sm}"
+    backgroundColor: "{colors.warning-wash}"
+    textColor: "{colors.warning}"
+    rounded: "{rounded.pill}"
     height: "20px"
     padding: "0 6px"
-  nav-item:
-    textColor: "{colors.panel-ink}"
-    rounded: "{rounded.md}"
+  nav-item-current:
+    backgroundColor: "{colors.amber-wash}"
+    textColor: "{colors.charcoal}"
+    rounded: "{rounded.pill}"
     height: "36px"
-    padding: "0 10px"
-  nav-item-active:
-    backgroundColor: "{colors.selected-tint}"
-    textColor: "{colors.selected-ink}"
-  sidebar:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.panel-ink}"
-    width: "240px"
 ---
 
 # Design System: Formiq
 
 ## Overview
 
-**Creative North Star: "The Annotated Worksheet"**
+**Creative North Star: "White Paper on a Butter Desk"**
 
-Formiq is a worksheet that fills in as the person answers, not a chat. One question sits beside a live ledger of what the system understood, and every ledger line carries its provenance. The visual system exists to make that separation legible: a quiet cool-slate field, hairline rules in place of boxes, and one deep teal that is spent only where the person acts or has spoken.
+Work happens on white paper; everything around the work is a pale butter desk. The sidebar, dialog footers, page wash and site footer are desk (#fcfaf3); the sheets you read and write on (cards, inputs, popovers, the blueprint) are paper (#ffffff) with warm hairlines. One amber voice marks the single thing to do next. The system is adopted whole from Ordo's design system and carries no second accent, no gradients and no decorative shadow.
 
-Density is calm and professional. Surfaces are flat, radius is small, text is mostly 13 to 15px Manrope. The interface never decorates; the only colour that carries meaning beyond the primary action is the three-part provenance vocabulary (teal, slate-blue, amber), which is the product's signature. Light and dark are both first-class: dark is ink slate with the same teal lifted for contrast.
+Density is calm and ruled, like a form. Pages are stacks of ledger rows divided by hairlines rather than grids of equal cards. Type is a quiet serif for the few headings and a compact sans for everything you operate. Formiq's own contribution on top of the pinned world is the Provenance Marker: every line of a blueprint is marked You said, Inferred or Assumed, drawn with the status tones.
+
+The marketing site (Persuade) and the app (Operate) share these tokens exactly. The site differs only in scale: Newsreader headlines run far larger than the app's fixed ramp, and one white sheet with the page's only soft shadow fills in line by line in the hero.
 
 **Key Characteristics:**
-- Cool slate-tinted canvas (hue 225-235), never cream; one teal accent (hue 192).
-- Ledger rows divided by 1px hairlines, not cards.
-- Small 7px radius, hairline borders, shadows reserved for floating layers.
-- Provenance markers (You said / Inferred / Assumed) as a fixed visual vocabulary.
-- Fixed rem type scale, no fluid sizing; mono only for prompt text.
+- Paper on desk: white work surfaces, butter chrome, warm hairlines (#ece5cc).
+- One amber pill per view; charcoal text on it, never white; amber is a fill, never small text.
+- Newsreader 500 for h1/h2 only; DM Sans for all UI.
+- Flat at rest; shadow only for what leaves the page plane (menus, dialogs, the marketing sheet).
+- Provenance (You said / Inferred / Assumed) is the signature and the only place status colors carry meaning in the main flow.
+- Light or dark by user choice; no system option.
 
 ## Colors
 
-A restrained slate palette with a single deep teal, plus three provenance hues and the usual semantic set. All values are OKLCH; the frontmatter is normative.
+A warm paper-and-butter neutral field with one amber accent and a ochre text twin, plus four status tones used for meaning only.
 
 ### Primary
-- **Deep Teal** (`primary`): the primary action button, focus ring base, caret, link text, the Upgrade icon. Dark theme lifts it to `dark-primary`. Its rarity is the point; it is also the "you said it" hue.
-- **Teal Wash** (`selected-tint`, text `selected-ink`): selected and active state: current nav item, selected rows, hover tint on accent surfaces.
+- **Signal Amber** (#e8b923): the only filled action color: primary pill buttons, the brand mark square, focus-adjacent selection borders (selected option border). Text on it is Charcoal. Same value in dark.
+- **Ochre Ink** (#826400): accent text and links, the focus ring, checked-control fills, input caret. Amber is never used for small text; ochre is. Dark theme uses Lamplight Ochre (#f0c94a).
+- **Amber Wash** (#faf4df): selected row, current nav item, text selection, selected option ground. Dark: #2a2410.
 
 ### Neutral
-- **Slate Paper** (`canvas`): the app background. **Raised White** (`surface`): cards, popovers, the pressed segment. **Panel Slate** (`panel`): sidebar, bottom tab bar, toolbars, wells; the second neutral layer.
-- **Ink** (`ink`) for text, **Muted Ink** (`muted-ink`, 6.9:1 on canvas) for secondary text and metadata.
-- **Hairline** (`hairline`) for decorative rules and ledger dividers; **Control Edge** (`control-edge`, at least 3:1) for input and control boundaries only.
+- **White Paper** (#ffffff): background, cards, popovers, inputs. Dark: Night Paper (#1c1b19) for cards and popovers, page #141312.
+- **Butter Desk** (#fcfaf3): body background, sidebar, site footer, dialog footers. Dark: #181716.
+- **Sand** (#f8f4e4): hover, disabled, skeleton and muted grounds. Dark: #262420.
+- **Body Ink** (#4d4a4d): default body text. Dark: #e6e2da.
+- **Charcoal** (#353335): headings, labels, text on amber. Dark: #faf8f2.
+- **Quiet Gray** (#6b6b6b): secondary and caption text. Dark: #a8a399.
+- **Hairline** (#ece5cc): every divider and card edge. **Strong Hairline** (#dccfa6): outline buttons, menus, dialogs. **Field Edge** (#8a7f6e): input outlines, kept at 3:1.
 
-### Provenance (signature)
-- **You said** (`src-confirmed` on `src-confirmed-bg`): teal. Stated or confirmed by the person.
-- **Inferred** (`src-inferred` on `src-inferred-bg`): slate-blue. Read between the lines; please check.
-- **Assumed** (`src-assumed` on `src-assumed-bg`): amber. A default we chose; please check.
-- Unknown uses muted text on `muted`.
-
-### Semantic
-- `ok`/`ok-bg`, `warn`/`warn-bg`, `info`/`info-bg`, `destructive` (paired with `destructive-ink` for solid destructive buttons). Used for status and validation only, never decoration.
+### Status (each with a soft ground)
+- **Success** (#146c43 on #e8f3ec), **Info** (#1f5f9e on #e8f0f8), **Warning** (#8a5a00 on #fbf1da), **Destructive** (#b3261e on #fbeceb). Dark values are lighter tints on deep grounds (see sidecar).
+- Provenance maps onto them: You said = Success, Inferred = Info, Assumed = Warning.
 
 ### Named Rules
-**The One Teal Rule.** Teal marks the primary action, the current selection, and "you said it". It is not a fill for decorative surfaces or a section tint.
-**The Provenance Is Not Status Rule.** The three source hues describe where information came from. Do not reuse them to mean success, warning or error; use the semantic set.
-**The Contrast Floor Rule.** Text tokens are tuned for AA or better on their paired background; control boundaries use `control-edge`, not `hairline`.
+**The One Voice Rule.** Amber fills exactly one action per view. A second amber fill is a defect.
+**The Ochre Text Rule.** Amber never carries text; text that needs the accent is Ochre (#826400), and text on amber is Charcoal.
+**The Meaning-Only Rule.** Status tones appear for provenance, state and validation, never as decoration.
+
+**The Alternating Sheets Rule.** Marketing sections alternate desk cream (bg-surface) and white paper (bg-background): hero cream, then white, cream, white, cream, white, cream, white (closing CTA), then a cream footer. Inside a cream section cards and example sheets are white (bg-card); inside a white section they are cream (bg-surface). The sticky header is white. Insert or remove a section only in a way that keeps the alternation.
 
 ## Typography
 
-**Display / Body Font:** Manrope (with Inter, then system sans, via next/font)
-**Prompt Font:** system monospace, used only for the generated prompt text.
+**Display Font:** Newsreader 500 (with Iowan Old Style, Georgia, serif)
+**Body Font:** DM Sans (with ui-sans-serif, system-ui)
+**Mono:** system monospace, used only for the prompt text itself (13px / 1.65).
 
-**Character:** Geometric, friendly, and steady. A single family does all the work; hierarchy comes from size and weight (700 headings, 600 labels, 400 to 500 body), not from a second face.
+**Character:** An editorial serif speaks the few headings and the idea sheet; a plain humanist sans does the operating. Bold resolves to 600; there is no heavier voice.
 
 ### Hierarchy
-- **Display** (700, 2.125rem / 34px, 1.15): the Workspace question heading and page titles.
-- **Headline** (700, 1.4375rem / 23px): stage and section headings.
-- **Title** (700, 1.1875rem / 19px; 1.0625rem for dense titles): card and ledger group titles.
-- **Body** (400, 0.9375rem / 15px, 1.55): running text; composer text is 1rem. Keep line length within 68ch.
-- **UI** (500 to 600, 0.8125rem / 13px): the dominant size: buttons, nav, rows, inputs on desktop.
-- **Label** (600, 0.75rem / 12px): metadata, hints, counts.
-- **Marker** (700, 0.75rem / 12px): provenance badges and bottom-tab labels.
-- **Prompt** (mono, 0.8125rem, 1.65): the prompt body only, tab-size 2.
+- **Display** (Newsreader 500, 36/41.6px, -0.02em): app page headlines. Enforced by one unlayered rule on h1, h2 and `.font-display`.
+- **Marketing display** (Newsreader 500, -0.02em): the declared marketing extension of the fixed ramp, stepped by breakpoint rather than fluid: 44/47.5px (text-4xl, base), 56/58.8px (text-5xl, from sm), 76/77.5px (text-6xl, from lg). The landing h1 uses 44, 56, 76; section h2s run 28-36-44 or 36-44-56 across the same breakpoints.
+- **Headline** (Newsreader 500, 28/35px, -0.02em): section and stage headings, idea and question text on sheets (24px/leading-snug in examples).
+- **Title** (DM Sans 600, 15/20.6px; h3 and h4 at 600): card and row titles.
+- **Body** (DM Sans 400, 14/20px; 15/20.6px for reading copy and marketing body): UI and prose. Reading measure 68ch.
+- **Caption** (DM Sans 13/18px, Quiet Gray): helper text, figcaptions.
+- **Label** (DM Sans 12/16px, 700 on provenance badges): badges, legends, overlines of data (not decorative eyebrows).
 
 ### Named Rules
-**The Fixed Scale Rule.** Sizes are fixed rem steps (ratio about 1.2); a product UI does not use fluid type.
-**The Mono Is For Prompts Rule.** Monospace appears only on prompt text; never as a stylistic accent on labels or numbers (use tabular numerals for figures).
+**The Fixed Ramp Rule.** The scale is fixed (12, 13, 14, 15, 19, 23, 28, 36px) with marketing-only steps at 44, 56 and 76px switched at sm and lg. There is no clamp() or fluid type anywhere.
+**The Two-Voice Rule.** Serif for headings and the user's idea; sans for everything else. Never serif on buttons or controls.
 
 ## Layout
 
-Single content column of max 736px (46rem) beside persistent navigation, with line length capped at 68ch. From xl (80rem) a 320px right rail holds recent projects. Spacing follows Tailwind's 4px grid; rows are padded in 12 to 20px steps and separated by hairlines rather than gaps between boxes.
+A single-column working surface in a desk frame. App shell: the `<main>` area is white paper (bg-background) while the 240px sidebar, top bar and bottom tabs are desk. The sidebar collapses to a 68px icon rail below the lg breakpoint and to bottom tabs on mobile, a 56px header, content on paper cards over the desk wash. Marketing: a sticky 64px header (`sticky top-0 z-30`, white paper with a hairline; anchored sections use scroll-mt-20), content wrapped to a centered container, hero as a grid of a 34rem text column plus a 1fr column in which the tilted sheet fills about 560px, then ruled sections alternating cream and white (see The Alternating Sheets Rule). A visible "Mock AI" disclosure line sits under the hero action. "Private by default" is a lead sentence plus a ruled definition list with no icons; the privacy page adds a sticky "On this page" rail.
 
-Breakpoints: sm 40rem, md 48rem, lg 64rem, xl 80rem. Below md, a sticky 48px top bar plus a fixed bottom tab bar with five items (grid of five, min 56px tall) replace the sidebar. From md the sidebar is a 68px icon rail (labels move to screen-reader text and tooltips). From lg it widens to 240px with labels, an Upgrade to Pro link and the local-storage status pinned at the bottom. Main content reserves space for each navigation form and adds bottom padding on mobile.
+Rhythm is hairline-ruled rows (`ledger`: 1px top border between children) with 12px row padding, cards padded 20-32px, and gaps in a 4/8 base. Reading text is capped at 68ch. Sticky action bars reserve scroll padding (9.5rem mobile, 6rem from md) so focus is never covered.
 
-### Named Rules
-**The Ledger Rule.** Lists of facts, projects, prompts and questions are rows divided by a 1px hairline (`.ledger`), not stacks of bordered cards. Reach for a container only when a region genuinely floats or is editable as a unit.
+Breakpoints: sm 640px, md 768px, lg 1024px, xl 1280px (marketing display steps switch at sm and lg). Tap targets are at least 36px (40px default button; 44px option rows).
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from tonal layering (canvas, panel, raised white) and 1px hairlines, not shadows. Shadows exist for layers that float above the page.
+Tonal layering, not shadow. Depth is paper over desk with a 1px hairline. Shadow belongs only to what leaves the page plane.
 
 ### Shadow Vocabulary
-- **Small** (`box-shadow: 0 1px 2px oklch(0.25 0.02 235 / 0.06)`): the pressed segment in a segmented control.
-- **Medium** (`0 4px 14px -4px oklch(0.25 0.02 235 / 0.14), 0 1px 3px oklch(0.25 0.02 235 / 0.06)`): select menus and popovers.
-- **Large** (`0 18px 40px -12px oklch(0.25 0.02 235 / 0.28), 0 2px 6px oklch(0.25 0.02 235 / 0.08)`): dropdown and dialog layers.
-- Dark theme swaps these for pure black shadows at higher opacity.
+- **Overlay** (`0 14px 36px -10px rgb(53 51 53 / 0.24), 0 2px 6px rgb(53 51 53 / 0.08)`): menus, popovers, dialogs, toasts.
+- **Sheet** (`0 36px 70px -28px rgb(77 74 77 / 0.38), 0 2px 8px rgb(77 74 77 / 0.08)`): the marketing hero sheet only, as the world's device-mockup exception.
 
 ### Named Rules
-**The Flat Page Rule.** Nothing that sits in the page flow carries a shadow. If it floats, it may.
+**The Flat-On-The-Page Rule.** Anything resting in the page plane has a hairline and no shadow. Hover and active are tints (foreground at 5% and 9%), not lifts.
 
 ## Shapes
 
-Small, consistent corners: 7px (`lg`) is the base for buttons, inputs, selects and containers; 6px (`md`) for nav items and segmented options; 4px (`sm`) for provenance badges and small chips; 10px (`xl`) is the ceiling for larger panels. Pill shapes appear only for the active bottom-tab indicator. Borders are 1px hairlines; control boundaries use the darker control edge.
+Soft and pill-shaped: buttons, nav items, badges and tabs are full pills; inputs are 8px (a 6px-8px band for small controls); menus and submenus 12px (strong hairline, overlay shadow); cards, dialogs, drawers and sheets 20px. Borders are 1px warm hairlines; strong hairline for controls that must read as controls. Icons are Lucide at 16px (14px in small buttons) with a 2px stroke, 2.6 inside badges.
 
 ## Components
 
 ### Buttons
-- **Shape:** 7px radius, 32px tall by default, 36px for the primary page action, 28px small.
-- **Primary:** Deep Teal fill with near-white text; hover dims to 80%. One per view.
-- **Destructive:** solid `destructive` fill with `destructive-ink` text.
-- **Outline / Secondary / Ghost:** outline uses a hairline on canvas; secondary a slate fill; ghost shows a muted wash on hover only.
-- **Focus / Press:** 3px ring (`--ring` at 45 to 50%) plus a 2px outline on focus-visible; a 1px downward nudge on press; disabled at 50% opacity.
+- **Shape:** full pill (9999px); 40px high default, 36px sm, 48px lg, 28px xs; icon variants are square sizes.
+- **Primary:** Signal Amber with Charcoal 600-weight text, 16px side padding. Hover mixes 8% charcoal into the amber. One per view.
+- **Outline / Secondary / Ghost:** paper with strong hairline; sand fill; text-only with sand hover. Destructive is an outline with red text and a 45% red border, never a solid red block. Link variant is Ochre with underline on hover.
+- **States:** 140ms exponential ease-out on color and transform; pressed scales to 0.98; disabled at 50% opacity.
 
 ### Inputs / Fields
-- **Style:** 1px `control-edge` border, transparent background, 7px radius, 32px tall (the idea textarea is min 176px with 1rem text).
-- **Focus:** border shifts to ring colour with a 3px translucent ring. **Error:** destructive border and ring, message in destructive text with role alert.
+- **Style:** paper ground, 1px Field Edge outline, 8px radius, 40px high; textarea minimum 176px with 14-16px padding. Caret is Ochre.
+- **Focus:** the global ring (below). **Error:** destructive border. **Disabled:** sand ground, 50% opacity.
+
+### Cards / Containers
+- **Corner Style:** 20px; paper ground; 1px hairline; no shadow. Dialogs use the strong hairline, overlay shadow, and a desk-tinted footer strip.
+- **Internal Padding:** 20px, 24px from sm, 32px for the hero sheet.
 
 ### Navigation
-- **Sidebar / rail:** Panel Slate with a right hairline. Items are 36px, 6px radius, 13px 600 text; active is Teal Wash with `aria-current="page"`. Hover is a 5% foreground wash.
-- **Mobile:** fixed bottom bar on Panel Slate with a top hairline; icon over 12px label, active indicated by a Teal Wash pill behind the icon.
+The app sidebar sits on desk; the sticky marketing header sits on white paper. Items are 36px pills in Body Ink at 600 weight; the current item takes Amber Wash; hover is a 5% charcoal tint. Mobile uses bottom tabs with a 48x24px pill behind the active icon.
 
-### Provenance Marker (signature component)
-A 20px-tall badge, 4px radius, 12px bold text, a 12px stroked icon (2.6 stroke) and a label. You said: check on teal wash. Inferred: dashed circle on slate-blue wash. Assumed: question circle on amber wash. Unknown: minus on muted. The icon and the word always travel together, so meaning never rests on colour alone; icon-only use keeps the word as screen-reader text. A legend lists the three markers wherever a ledger appears, and a plain-word Tally ("N you said · N inferred · N assumed", 13px semibold, tabular) summarises the picture. Confidence bars were removed from Understand and Discovery; do not reintroduce them.
+### Provenance Marker (signature)
+A 20px pill with an icon and a label: You said (check, Success on its wash), Inferred (dashed circle, Info), Assumed (help circle, Warning); Unknown is a muted minus. Always icon plus word, never color alone. Appears on every blueprint line and on the marketing sheet. Mock AI results carry a separate warning-tone chip labelled "Mock AI". A tally ("3 you said · 2 inferred · 1 assumed") and a legend reuse it, and an Open question uses a dashed outlined pill.
 
-### Ledger Row
-A list item in a `.ledger` list; new rows enter once with `animate-ledger-in` (200ms, cubic-bezier(0.22, 1, 0.36, 1)), disabled under reduced motion. label and value on the row, provenance badge at the end, a 1px hairline between rows, no background and no radius. Blueprint sections are collapsible and keep the ledger inside a hairline-topped body.
+### Wordmark
+The user-supplied Formiq logo: an "F" built from two swooshes (111x128, shown 24px high), inlined from `public/formiq-logo.svg`. The dark swoosh takes the theme foreground so it stays visible in dark mode; the amber swoosh is a fixed brand asset (#D4A615), intentionally not the #e8b923 UI action amber and never reused for UI fills. Beside it, "Formiq" in Newsreader at 20px. Formiq's own mark, not Ordo's.
 
-### Segmented Control
-Muted 7px track with 2px inset; options 28px tall, 6px radius; the selected option rises to Raised White with Small shadow. Exposed as pressed-state buttons in a labelled group.
-
-### Side Panel
-The Discovery rail is a bordered `panel` surface (7px radius, 16 to 20px padding, 24rem wide) holding labelled provenance rows. The Quality panel leads with a verdict sentence and "How to improve it", with the scored dimensions behind a disclosure. "How Formiq works" is a compact panel in the xl right rail.
-
-### Prompt Text
-Monospace 13px at 1.65 line height on a quiet surface; the one place type leaves Manrope.
+Icons derive from the logo: `icon.svg` (dark swoosh switches to #faf8f2 under prefers-color-scheme: dark), `favicon.ico` (32px), `apple-icon.png` (180px on the desk colour) and `opengraph-image.png` (1200x630: logo, Newsreader "Formiq" and the tagline on the desk colour).
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** attach a provenance marker (You said, Inferred or Assumed) to every system-held fact shown to the person.
-- **Do** separate lists with 1px hairline rules (`.ledger`) instead of boxing each row.
-- **Do** keep the primary action to one Deep Teal button per view.
-- **Do** use 7px radius for controls and containers, 4px for badges.
-- **Do** reserve shadows for floating layers (menus, popovers, dialogs) and the pressed segment.
-- **Do** use fixed rem sizes from the scale; keep body at 15px and UI at 13px.
-- **Do** keep motion to short ease-out entrances (200ms) and honour reduced motion.
-- **Do** keep motion to short ease-out entrances (200ms) and honour reduced motion.
-- **Do** keep layout adaptive: rail at md, sidebar at lg, bottom tab bar below md, right rail at xl.
-- **Do** keep the dark theme as ink slate with a lifted teal, and verify AA contrast in both.
-- **Do** resolve actions inline (expand, edit in place, toast) before reaching for a dialog.
+- **Do** put work on paper (#ffffff, 20px radius, hairline) and chrome on desk (#fcfaf3).
+- **Do** use one amber pill (#e8b923, charcoal text) for the next action per view.
+- **Do** use Ochre (#826400) for accent text, links and the focus ring.
+- **Do** mark every inferred or defaulted line with a Provenance Marker; keep icon plus text.
+- **Do** keep focus visible: 2px solid ring color, 2px offset, full strength (>=3:1 on paper and desk).
+- **Do** keep motion to feedback: 140ms menus, 180ms dialogs, 220ms drawers and the ledger-in row, all on `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion collapses all durations to near zero.
+- **Do** alternate marketing sections cream and white, and flip card ground against the section (white cards on cream, cream cards on white).
+- **Do** caption every illustrative mockup "Example".
 
 ### Don't:
-- **Don't** use gradients, gradient text, or glow effects anywhere.
-- **Don't** add kickers or eyebrow labels above headings.
-- **Don't** use coloured side-stripe borders on cards, rows or callouts.
-- **Don't** build grids of identical icon-and-title cards; templates and examples are plain rows.
-- **Don't** use modals where an inline expansion, popover or page section works.
-- **Don't** use chat bubbles, sparkle icons or other generic AI styling.
-- **Don't** colour decoratively with teal, or reuse provenance hues as success/warning/error.
-- **Don't** use monospace outside prompt text, and don't add a second typeface.
-- **Don't** raise corner radius above 10px or use pill-shaped cards.
+- **Don't** use gradients, a second accent, or solid red buttons.
+- **Don't** put white text on amber, or amber as small text.
+- **Don't** use the logo's amber (#D4A615) as a UI fill or text color.
+- **Don't** add shadow to anything resting on the page plane.
+- **Don't** set UI controls in Newsreader or use weights above 600.
+- **Don't** invent testimonials, stats, prices or logos; none exist.
+- **Don't** offer a system theme option; light or dark is the user's choice.
+
+## Known Deviations and Drift
+
+- **Focus ring is stronger than Ordo's.** Ordo specifies 3px at 40% opacity; Formiq ships a 2px full-strength ochre outline with 2px offset to keep 3:1 contrast. Deliberate.
+- The sheet's `lg:rotate-[1.6deg]` tilt is a marketing-only device, not a component rule. No other drift found: Badge ring, dialog duration (now 180ms), submenu radius and tab shadow were corrected in the build.

@@ -7,7 +7,7 @@ import { ThemeSync } from "./theme-sync";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="formiq-theme" disableTransitionOnChange>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} themes={["light", "dark"]} storageKey="formiq-theme" disableTransitionOnChange>
       <TooltipProvider delay={300}>
         <ThemeSync />
         {children}

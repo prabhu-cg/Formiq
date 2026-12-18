@@ -5,7 +5,7 @@ test.use({ ...devices["Pixel 7"], permissions: ["clipboard-read", "clipboard-wri
 
 test.describe("mobile workflow", () => {
   test("navigation is a bottom tab bar and the sidebar is not shown", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav).toBeVisible();
     await expect(nav.getByRole("link")).toHaveCount(5);
@@ -14,7 +14,7 @@ test.describe("mobile workflow", () => {
     await noHorizontalScroll(page);
     for (const [name, path] of [["Projects", "/projects"], ["Library", "/library"], ["Templates", "/templates"], ["Settings", "/settings"]] as const) {
       await nav.getByRole("link", { name }).click();
-      await page.waitForURL(`**${path}`);
+      await page.waitForURL(`**/app${path}`);
       await noHorizontalScroll(page);
     }
   });

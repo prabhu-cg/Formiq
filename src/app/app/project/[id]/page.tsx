@@ -9,7 +9,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   return <ProjectPage id={id} />;
 }
 
-export default function Page({ params }: PageProps<"/project/[id]">) {
+export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <Suspense fallback={null}>
       <Content params={params} />

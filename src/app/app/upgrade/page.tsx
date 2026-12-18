@@ -18,10 +18,10 @@ export default function UpgradePage() {
           No Pro features or prices have been announced, so there&rsquo;s nothing to buy and nothing here asks for payment details.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <LinkButton href="/" size="lg" className="h-9 px-4 font-bold">
+          <LinkButton href="/app" size="lg">
             Back to the workspace <ArrowRight data-icon="inline-end" />
           </LinkButton>
-          <LinkButton href="/settings#backup" variant="outline" size="lg" className="h-9 px-4">
+          <LinkButton href="/app/settings#backup" variant="outline" size="lg">
             Back up your projects
           </LinkButton>
         </div>

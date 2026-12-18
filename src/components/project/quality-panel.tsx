@@ -37,7 +37,7 @@ export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport;
             {report.overall}
             <span className="text-base font-semibold text-muted-foreground"> / 100</span>
           </p>
-          <span className={cn("mb-0.5 rounded-[4px] px-2 py-0.5 text-xs font-bold", band.cls)}>{band.label}</span>
+          <span className={cn("mb-0.5 rounded-full px-2 py-0.5 text-xs font-bold", band.cls)}>{band.label}</span>
         </div>
         <p className="mt-3 font-semibold">{VERDICT[report.band]}</p>
         <p className="mt-2 text-sm text-muted-foreground">{QUALITY_DISCLAIMER}</p>
@@ -83,7 +83,7 @@ export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport;
         </section>
       )}
 
-      <details className="group rounded-lg border">
+      <details className="group rounded-2xl border bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-bold [&::-webkit-details-marker]:hidden">
           See how each area scored
           <span className="text-xs font-semibold text-muted-foreground group-open:hidden">8 areas</span>

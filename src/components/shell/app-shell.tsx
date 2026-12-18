@@ -9,15 +9,15 @@ import { cn } from "@/lib/utils";
 import { Wordmark } from "./wordmark";
 
 const NAV = [
-  { href: "/", label: "Workspace", short: "Workspace", icon: PenLine },
-  { href: "/projects", label: "My Projects", short: "Projects", icon: FolderOpen },
-  { href: "/library", label: "Prompt Library", short: "Library", icon: Library },
-  { href: "/templates", label: "Templates", short: "Templates", icon: LayoutTemplate },
-  { href: "/settings", label: "Settings", short: "Settings", icon: Settings },
+  { href: "/app", label: "Workspace", short: "Workspace", icon: PenLine },
+  { href: "/app/projects", label: "My Projects", short: "Projects", icon: FolderOpen },
+  { href: "/app/library", label: "Prompt Library", short: "Library", icon: Library },
+  { href: "/app/templates", label: "Templates", short: "Templates", icon: LayoutTemplate },
+  { href: "/app/settings", label: "Settings", short: "Settings", icon: Settings },
 ] as const;
 
 function isActive(path: string, href: string) {
-  if (href === "/") return path === "/" || path.startsWith("/project/");
+  if (href === "/app") return path === "/app" || path.startsWith("/app/project/");
   return path === href || path.startsWith(href + "/");
 }
 
@@ -41,7 +41,7 @@ function SideNav() {
       className="fixed inset-y-0 left-0 z-30 hidden w-(--rail-w) flex-col border-r bg-panel text-panel-foreground md:flex lg:w-(--sidebar-w)"
     >
       <div className="flex h-14 items-center px-4 lg:px-5">
-        <Link href="/" aria-label="Formiq home" className="rounded-md outline-offset-4">
+        <Link href="/app" aria-label="Formiq workspace" className="rounded-md outline-offset-4">
           <Wordmark className="[&>span:last-child]:hidden lg:[&>span:last-child]:inline" />
         </Link>
       </div>
@@ -56,8 +56,8 @@ function SideNav() {
                   aria-current={active ? "page" : undefined}
                   title={label}
                   className={cn(
-                    "flex h-9 items-center gap-3 rounded-md px-2.5 text-sm font-medium text-panel-foreground transition-colors hover:bg-[var(--state-hover)] max-lg:justify-center",
-                    active && "bg-accent text-accent-foreground hover:bg-accent",
+                    "flex h-9 items-center gap-3 rounded-full px-3 text-sm font-semibold text-panel-foreground transition-colors hover:bg-[var(--state-hover)] max-lg:justify-center",
+                    active && "bg-primary-soft text-foreground hover:bg-primary-soft",
                   )}
                 >
                   <Icon className="size-[1.0625rem] shrink-0" aria-hidden />
@@ -70,15 +70,15 @@ function SideNav() {
       </nav>
       <div className="space-y-3 border-t px-2.5 py-3 lg:px-4">
         <Link
-          href="/upgrade"
+          href="/app/upgrade"
           title="Upgrade to Pro"
-          aria-current={path === "/upgrade" ? "page" : undefined}
+          aria-current={path === "/app/upgrade" ? "page" : undefined}
           className={cn(
-            "flex h-9 items-center gap-3 rounded-md border px-2.5 text-sm font-semibold transition-colors hover:bg-[var(--state-hover)] max-lg:justify-center",
-            path === "/upgrade" && "bg-accent text-accent-foreground",
+            "flex h-10 items-center gap-3 rounded-full border border-border-strong bg-background px-3 text-sm font-semibold transition-colors hover:bg-secondary max-lg:justify-center",
+            path === "/app/upgrade" && "bg-primary-soft",
           )}
         >
-          <ArrowUpCircle className="size-[1.0625rem] shrink-0 text-primary" aria-hidden />
+          <ArrowUpCircle className="size-[1.0625rem] shrink-0 text-primary-text" aria-hidden />
           <span className="max-lg:sr-only">Upgrade to Pro</span>
         </Link>
         <LocalStatus compact={false} />
@@ -101,10 +101,10 @@ function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted-foreground",
-                  active && "text-accent-foreground",
+                  active && "text-foreground",
                 )}
               >
-                <span className={cn("grid h-6 w-12 place-items-center rounded-full", active && "bg-accent")}>
+                <span className={cn("grid h-6 w-12 place-items-center rounded-full", active && "bg-primary-soft")}>
                   <Icon className="size-[1.0625rem]" aria-hidden />
                 </span>
                 {short}
@@ -119,12 +119,12 @@ function BottomNav() {
 
 function TopBar() {
   return (
-    <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b bg-background/95 px-4 backdrop-blur-sm md:hidden">
-      <Link href="/" aria-label="Formiq home">
+    <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b bg-panel px-4 md:hidden">
+      <Link href="/app" aria-label="Formiq workspace">
         <Wordmark />
       </Link>
-      <Link href="/upgrade" className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold">
-        <ArrowUpCircle className="size-3.5 text-primary" aria-hidden />
+      <Link href="/app/upgrade" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong bg-background px-3 text-sm font-semibold">
+        <ArrowUpCircle className="size-3.5 text-primary-text" aria-hidden />
         Upgrade to Pro
       </Link>
     </header>
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </Suspense>
       <div className="md:pl-(--rail-w) lg:pl-(--sidebar-w)">
         <TopBar />
-        <main id="main" tabIndex={-1} className="min-h-dvh pb-24 outline-none md:min-h-dvh md:pb-10">
+        <main id="main" tabIndex={-1} className="min-h-dvh bg-background pb-24 outline-none md:pb-10">
           <Suspense fallback={null}>{children}</Suspense>
         </main>
       </div>

@@ -42,7 +42,7 @@ function SectionShell({
   children: React.ReactNode;
 }) {
   return (
-    <section id={`bp-${id}`} aria-labelledby={`bp-${id}-h`} className="scroll-mt-20 rounded-lg border">
+    <section id={`bp-${id}`} aria-labelledby={`bp-${id}-h`} className="scroll-mt-20 overflow-hidden rounded-2xl border bg-card">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2.5">
         <button type="button" aria-expanded={open} aria-controls={`bp-${id}-body`} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left">
           <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", !open && "-rotate-90")} aria-hidden />
@@ -275,7 +275,7 @@ export function BlueprintStage({
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6 md:bottom-0 md:left-(--rail-w) lg:left-(--sidebar-w) lg:px-10">
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-panel px-4 py-3 sm:px-6 md:bottom-0 md:left-(--rail-w) lg:left-(--sidebar-w) lg:px-10">
         <div className="mx-auto flex max-w-[78rem] flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="text-sm" role="status">
             {issues.length > 0 ? (
@@ -292,7 +292,7 @@ export function BlueprintStage({
             {hasPrompt && (
               <Button variant="outline" onClick={onGoPrompt}>View current prompt</Button>
             )}
-            <Button size="lg" className="h-9 px-4 font-bold" disabled={issues.length > 0 || approving} onClick={onApprove}>
+            <Button size="lg" disabled={issues.length > 0 || approving} onClick={onApprove}>
               {approving ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
               {hasPrompt ? "Approve and regenerate prompt" : "Approve and generate prompt"} <ArrowRight data-icon="inline-end" />
             </Button>

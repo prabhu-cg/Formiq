@@ -128,7 +128,7 @@ export function UnderstandStage({
         </p>
       )}
 
-      <div className="ledger rounded-lg border px-4 sm:px-5">
+      <div className="ledger rounded-2xl border bg-card px-5 sm:px-6">
         <Row label="Your goal">
           {editingObjective ? (
             <form
@@ -166,7 +166,7 @@ export function UnderstandStage({
             </Select>
             {intent.secondaryCategories.length > 0 && <span className="text-sm text-muted-foreground">also touches</span>}
             {intent.secondaryCategories.map((c) => (
-              <span key={c} className="rounded-[4px] bg-muted px-2 py-0.5 text-xs font-semibold">{CATEGORY_LABEL[c]}</span>
+              <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{CATEGORY_LABEL[c]}</span>
             ))}
             <span className="text-sm text-muted-foreground">· {intent.complexity === "simple" ? "a simple task" : intent.complexity === "moderate" ? "a moderately involved task" : "a complex task"}</span>
           </div>
@@ -191,7 +191,7 @@ export function UnderstandStage({
               {intent.missingInformation.slice(0, 8).map((m) => (
                 <li key={m.topic} className="flex flex-wrap items-baseline gap-x-2">
                   <span className="text-sm font-bold capitalize">{m.topic.replace(/_/g, " ")}</span>
-                  <span className={cn("rounded-[4px] px-1.5 py-0.5 text-xs font-bold", IMPACT[m.impact].cls)}>{IMPACT[m.impact].label}</span>
+                  <span className={cn("rounded-full px-1.5 py-0.5 text-xs font-bold", IMPACT[m.impact].cls)}>{IMPACT[m.impact].label}</span>
                   <span className="w-full text-sm text-muted-foreground sm:w-auto">{m.why}</span>
                 </li>
               ))}
@@ -221,7 +221,7 @@ export function UnderstandStage({
 
         <Row label="Your words">
           <details className="group">
-            <summary className="cursor-pointer text-sm font-semibold text-primary">Show your original description</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-primary-text">Show your original description</summary>
             <p className="mt-2 max-w-[var(--measure)] whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">{project.originalDescription}</p>
             <p className="mt-1.5 text-xs text-muted-foreground">Kept exactly as you wrote it. It never changes.</p>
           </details>
@@ -230,15 +230,15 @@ export function UnderstandStage({
 
       {error && <p role="alert" className="mt-4 text-sm font-medium text-destructive">{error}</p>}
 
-      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-background/95 px-4 py-3 backdrop-blur-sm md:bottom-0 md:left-(--rail-w) lg:left-(--sidebar-w) lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-panel px-4 py-3 md:bottom-0 md:left-(--rail-w) lg:left-(--sidebar-w) lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
         <div className="flex max-w-[56rem] flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:px-0">
           <div className="flex items-center gap-3">
             <fieldset className="flex items-center gap-2">
               <legend className="sr-only">How many questions</legend>
               <span className="text-sm font-semibold text-muted-foreground" aria-hidden>Questions</span>
-              <div role="group" aria-label="Question depth" className="inline-flex rounded-lg border bg-muted p-0.5">
+              <div role="group" aria-label="Question depth" className="inline-flex rounded-full border border-border-strong bg-secondary p-0.5">
                 {DEPTHS.map((d) => (
-                  <button key={d} type="button" aria-pressed={project.depth === d} title={DEPTH_INFO[d].hint} onClick={() => onDepth(d)} className={cn("h-7 rounded-md px-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground", project.depth === d && "bg-card text-foreground shadow-sm")}>
+                  <button key={d} type="button" aria-pressed={project.depth === d} title={DEPTH_INFO[d].hint} onClick={() => onDepth(d)} className={cn("h-8 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-foreground", project.depth === d && "bg-primary-soft text-foreground ring-1 ring-primary/70")}>
                     {DEPTH_INFO[d].label}
                   </button>
                 ))}
@@ -248,7 +248,7 @@ export function UnderstandStage({
               <RefreshCw data-icon="inline-start" /> Analyse again
             </Button>
           </div>
-          <Button size="lg" className="h-9 px-4 font-bold" onClick={onStart} disabled={busy !== null}>
+          <Button size="lg" onClick={onStart} disabled={busy !== null}>
             {busy === "questions" || busy === "blueprint" ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
             {hasSession ? "Continue" : importantMissing === 0 && project.depth === "quick" ? "Build my blueprint" : "Start the questions"}
             {busy === null && <ArrowRight data-icon="inline-end" />}

@@ -11,13 +11,15 @@ export function ThemeSync() {
   useEffect(() => {
     if (!isStorageAvailable()) return;
     try {
-      if (localStorage.getItem("formiq-theme")) return;
+      const stored = localStorage.getItem("formiq-theme");
+      if (stored === "system") setTheme("light"); // the system option no longer exists
+      if (stored) return;
     } catch {
       return;
     }
     getSettings()
       .then((s) => {
-        if (s.theme !== "system") setTheme(s.theme);
+        if (s.theme === "dark") setTheme("dark");
       })
       .catch(() => {});
   }, [setTheme]);

@@ -3,7 +3,7 @@ import { answerAll, beginQuestions, buildBlueprint, idea, startProject, approve 
 
 test.describe("first-time user journey", () => {
   test("idea → understanding → questions → blueprint → prompt → copy, export, persist", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await expect(page.getByRole("heading", { name: "What are you trying to get done?" })).toBeVisible();
     await expect(idea(page)).toHaveAttribute("placeholder", /Describe what you want to achieve\.\s*It doesn't have to be perfect\./);
     await expect(page.getByText("No projects yet")).toBeVisible();
@@ -114,7 +114,7 @@ test.describe("first-time user journey", () => {
   });
 
   test("keyboard: Ctrl+Enter submits and the skip link exists", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await idea(page).fill("Plan a weekly team meeting agenda");

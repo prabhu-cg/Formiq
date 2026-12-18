@@ -10,7 +10,7 @@ test.describe("returning user journey", () => {
     await expect(page.getByText(/Question 2 of/)).toBeVisible();
     await page.waitForTimeout(700);
 
-    await page.goto("/");
+    await page.goto("/app");
     const recent = page.getByRole("link", { name: IDEA });
     await expect(recent).toBeVisible();
     await expect(page.getByText("Questions in progress")).toBeVisible();
@@ -22,7 +22,7 @@ test.describe("returning user journey", () => {
   test("projects can be reopened, renamed, duplicated and deleted (with confirmation)", async ({ page }) => {
     await makePrompt(page);
     await page.waitForTimeout(700);
-    await page.goto("/projects");
+    await page.goto("/app/projects");
     await expect(page.getByRole("heading", { name: "My Projects" })).toBeVisible();
     await expect(page.getByText("Prompt ready")).toBeVisible();
 
@@ -68,7 +68,7 @@ test.describe("returning user journey", () => {
     await makePrompt(page);
     await page.getByRole("button", { name: "Claude", exact: true }).click(); // second version
     await page.waitForTimeout(700);
-    await page.goto("/library");
+    await page.goto("/app/library");
     await expect(page.getByRole("heading", { name: "Prompt Library" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Claude-ready" })).toBeVisible();
     await page.getByRole("button", { name: "Claude-ready" }).click();
@@ -82,7 +82,7 @@ test.describe("returning user journey", () => {
   test("backup, delete everything, restore", async ({ page }) => {
     await makePrompt(page);
     await page.waitForTimeout(700);
-    await page.goto("/settings");
+    await page.goto("/app/settings");
     const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download backup" }).click()]);
     const path = await dl.path();
     expect(dl.suggestedFilename()).toMatch(/^formiq-backup-.*\.json$/);
@@ -90,20 +90,20 @@ test.describe("returning user journey", () => {
     await page.getByRole("button", { name: /Delete all my data/ }).click();
     await page.getByRole("button", { name: "Delete everything" }).click();
     await expect(page.getByText("All local data deleted")).toBeVisible();
-    await page.goto("/projects");
+    await page.goto("/app/projects");
     await expect(page.getByText("No projects yet")).toBeVisible();
 
-    await page.goto("/settings");
+    await page.goto("/app/settings");
     await page.getByLabel("Choose a Formiq backup file").setInputFiles(path);
     await expect(page.getByText(/Found 1 project/)).toBeVisible();
     await page.getByRole("button", { name: "Merge with what I have" }).click();
     await expect(page.getByText(/Restored: 1 added/)).toBeVisible();
-    await page.goto("/projects");
+    await page.goto("/app/projects");
     await expect(page.getByRole("link", { name: IDEA })).toBeVisible();
   });
 
   test("a damaged or foreign backup file is rejected without touching data", async ({ page }) => {
-    await page.goto("/settings");
+    await page.goto("/app/settings");
     await page.getByLabel("Choose a Formiq backup file").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from('{"hello":"world"}') });
     await expect(alertBox(page)).toContainText("not a Formiq backup");
     await page.getByLabel("Choose a Formiq backup file").setInputFiles({ name: "y.json", mimeType: "application/json", buffer: Buffer.from("not json at all") });
@@ -111,14 +111,14 @@ test.describe("returning user journey", () => {
   });
 
   test("settings persist: theme and defaults survive a reload; templates start a project", async ({ page }) => {
-    await page.goto("/settings");
+    await page.goto("/app/settings");
     await page.getByRole("button", { name: "Dark" }).click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.reload();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page.getByRole("button", { name: "Light" }).click();
 
-    await page.goto("/templates");
+    await page.goto("/app/templates");
     await page.getByRole("button", { name: "Save a starting point" }).click();
     await page.locator("#t-title").fill("Weekly update");
     await page.locator("#t-text").fill("Write a short weekly update email for my clients about project progress.");

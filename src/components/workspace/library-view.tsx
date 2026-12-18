@@ -58,7 +58,7 @@ export function LibraryView() {
       ) : items === null ? (
         <div className="space-y-3" aria-hidden>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div>
       ) : items.length === 0 ? (
-        <EmptyState icon={Library} title="No prompts yet" action={<LinkButton href="/">Start a project</LinkButton>}>
+        <EmptyState icon={Library} title="No prompts yet" action={<LinkButton href="/app">Start a project</LinkButton>}>
           Prompts you generate appear here automatically, with the project they came from.
         </EmptyState>
       ) : (
@@ -70,7 +70,7 @@ export function LibraryView() {
             </div>
             <div role="group" aria-label="Filter by format" className="flex flex-wrap gap-1.5">
               {(["all", ...TARGET_FORMATS] as const).map((t) => (
-                <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={cn("h-7 rounded-md border px-2.5 text-xs font-semibold transition-colors hover:bg-[var(--state-hover)]", target === t && "border-primary bg-accent text-accent-foreground hover:bg-accent")}>
+                <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={cn("h-8 rounded-full border border-border-strong px-3.5 text-sm font-semibold transition-colors hover:bg-secondary", target === t && "border-primary bg-primary-soft text-foreground hover:bg-primary-soft")}>
                   {t === "all" ? "All formats" : TARGET_LABELS[t]}
                 </button>
               ))}
@@ -86,7 +86,7 @@ export function LibraryView() {
                   <li key={i.prompt.id} className="py-3.5">
                     <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
                       <div className="min-w-0 flex-1">
-                        <Link href={`/project/${i.projectId}`} className="font-bold hover:underline">{i.projectName}</Link>
+                        <Link href={`/app/project/${i.projectId}`} className="font-bold hover:underline">{i.projectName}</Link>
                         <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                           <span>{TARGET_LABELS[i.prompt.target]}</span>
                           {i.isActive && <><span aria-hidden>·</span><span className="font-semibold text-accent-foreground">Current</span></>}
@@ -116,7 +116,7 @@ export function LibraryView() {
                       </div>
                     </div>
                     {open ? (
-                      <pre tabIndex={0} aria-label="Prompt text" className="prompt-text mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-md border bg-panel p-3.5">{i.prompt.text}</pre>
+                      <pre tabIndex={0} aria-label="Prompt text" className="prompt-text mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-xl border bg-card p-3.5">{i.prompt.text}</pre>
                     ) : (
                       <p className="mt-1.5 line-clamp-2 max-w-[var(--measure)] text-sm text-muted-foreground">{i.prompt.text.replace(/\s+/g, " ")}</p>
                     )}

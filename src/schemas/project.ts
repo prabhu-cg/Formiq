@@ -53,7 +53,7 @@ export const TemplateSchema = z.object({
 export type UserTemplate = z.infer<typeof TemplateSchema>;
 
 export const SettingsSchema = z.object({
-  theme: z.enum(["system", "light", "dark"]).default("system"),
+  theme: z.enum(["system", "light", "dark"]).default("light"),
   defaultDepth: DepthSchema.default("balanced"),
   defaultTarget: TargetFormatSchema.default("general"),
   onboardingDismissed: z.boolean().default(false),

@@ -22,7 +22,7 @@ export function ProvenanceBadge({ value, className, iconOnly }: { value: Provena
   return (
     <span
       title={m.hint}
-      className={cn("inline-flex h-5 shrink-0 items-center gap-1 rounded-[4px] px-1.5 text-xs font-bold leading-none", m.cls, className)}
+      className={cn("inline-flex h-5 shrink-0 items-center gap-1 rounded-full px-1.5 text-xs font-bold leading-none", m.cls, className)}
     >
       <Icon className="size-3" strokeWidth={2.6} aria-hidden />
       <span className={cn(iconOnly && "sr-only")}>{m.label}</span>
