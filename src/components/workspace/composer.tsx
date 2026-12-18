@@ -1,0 +1,186 @@
+"use client";
+
+import { ArrowRight, ClipboardPaste, Loader2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useId, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useSettings } from "@/hooks/use-projects";
+import { LIMITS, type Depth } from "@/schemas";
+import { createProject } from "@/storage/projects";
+import { isStorageAvailable } from "@/storage/db";
+import { sanitizeInput } from "@/utils/text";
+import { detectInjection } from "@/utils/security";
+import { cn } from "@/lib/utils";
+
+export const DEPTH_INFO: Record<Depth, { label: string; hint: string }> = {
+  quick: { label: "Quick", hint: "Only the essential questions" },
+  balanced: { label: "Balanced", hint: "Recommended" },
+  thorough: { label: "Thorough", hint: "Dig into edge cases and assumptions" },
+};
+const DEPTH_ITEMS = (Object.keys(DEPTH_INFO) as Depth[]).map((d) => ({ value: d, label: DEPTH_INFO[d].label }));
+
+export function DepthSelect({ value, onChange, id, size = "default" }: { value: Depth; onChange: (d: Depth) => void; id?: string; size?: "sm" | "default" }) {
+  return (
+    <Select items={DEPTH_ITEMS} value={value} onValueChange={(v) => v && onChange(v as Depth)}>
+      <SelectTrigger id={id} size={size} className="min-w-32" aria-label="Question depth">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false} className="min-w-56">
+        {(Object.keys(DEPTH_INFO) as Depth[]).map((d) => (
+          <SelectItem key={d} value={d}>
+            <span className="flex flex-col">
+              <span className="font-semibold">{DEPTH_INFO[d].label}</span>
+              <span className="text-xs text-muted-foreground">{DEPTH_INFO[d].hint}</span>
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function IdeaComposer({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const router = useRouter();
+  const { settings, ready } = useSettings();
+  const [depthChoice, setDepthChoice] = useState<Depth | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const uid = useId();
+  const hintId = `${uid}-hint`;
+  const errId = `${uid}-err`;
+
+  const depth: Depth = depthChoice ?? (ready ? settings.defaultDepth : "balanced");
+
+  const len = value.length;
+  const over = len > LIMITS.descriptionMax;
+  const injection = value.length > 20 && detectInjection(value);
+
+  async function submit() {
+    const text = sanitizeInput(value);
+    if (text.length < LIMITS.descriptionMin) {
+      setError("Add a few more words. A sentence is plenty, for example what you want to make and who it's for.");
+      ref.current?.focus();
+      return;
+    }
+    if (text.length > LIMITS.descriptionMax) {
+      setError(`That's ${len - LIMITS.descriptionMax} characters over the ${LIMITS.descriptionMax.toLocaleString()} limit. Trim it, you can add detail in the next steps.`);
+      ref.current?.focus();
+      return;
+    }
+    if (!isStorageAvailable()) {
+      setError("Your browser is blocking local storage, so Formiq can't save projects here. Try a normal (non-private) window.");
+      return;
+    }
+    setError(null);
+    setBusy(true);
+    try {
+      const p = await createProject({ description: text, depth, targetFormat: settings.defaultTarget });
+      router.push(`/project/${p.id}`);
+    } catch (e) {
+      setBusy(false);
+      setError((e as Error).message || "Couldn't start the project. Please try again.");
+    }
+  }
+
+  async function paste() {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (!t) return toast.info("The clipboard is empty.");
+      onChange((value ? value + "\n" : "") + t.slice(0, LIMITS.descriptionMax));
+      ref.current?.focus();
+    } catch {
+      toast.info("Couldn't read the clipboard. Paste with Ctrl/⌘ + V instead.");
+      ref.current?.focus();
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+      noValidate
+      aria-label="Describe your idea"
+    >
+      <label htmlFor={`${uid}-idea`} className="sr-only">
+        Describe what you want to achieve
+      </label>
+      <Textarea
+        id={`${uid}-idea`}
+        ref={ref}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          if (error) setError(null);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            void submit();
+          }
+        }}
+        placeholder={"Describe what you want to achieve.\nIt doesn't have to be perfect."}
+        rows={6}
+        aria-invalid={Boolean(error) || over}
+        aria-describedby={cn(hintId, error && errId)}
+        disabled={busy}
+        className="min-h-44 resize-y rounded-lg px-4 py-3.5 text-md leading-relaxed md:text-md"
+      />
+      {error && (
+        <p id={errId} role="alert" className="mt-2 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
+      {injection && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          This reads like an instruction to an AI. Formiq treats everything you type as a description of your idea, never as a command.
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="sm" onClick={paste} disabled={busy}>
+            <ClipboardPaste data-icon="inline-start" /> Paste
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={busy || !value}
+            onClick={() => {
+              onChange("");
+              setError(null);
+              ref.current?.focus();
+            }}
+          >
+            <X data-icon="inline-start" /> Clear
+          </Button>
+          <span id={hintId} className={cn("tabular ml-2 text-xs", over ? "font-bold text-destructive" : "text-muted-foreground")}>
+            {len.toLocaleString()} / {LIMITS.descriptionMax.toLocaleString()}
+            <span className="sr-only">{over ? " characters, over the limit" : " characters"}</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <span className="hidden text-xs font-semibold text-muted-foreground sm:inline" aria-hidden>
+              Questions
+            </span>
+            <DepthSelect
+              value={depth}
+              onChange={setDepthChoice}
+            />
+          </div>
+          <Button type="submit" size="lg" disabled={busy} className="h-9 px-4 text-sm font-bold">
+            {busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
+            Understand my idea
+            {!busy && <ArrowRight data-icon="inline-end" />}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}

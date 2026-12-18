@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# e2e build output and test artifacts
+.next-e2e
+test-results
+playwright-report
+.impeccable/review
+.impeccable/mocks
+
+!.env.example
