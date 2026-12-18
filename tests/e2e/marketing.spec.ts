@@ -104,6 +104,66 @@ test.describe("marketing website", () => {
     expect(links.join(" ")).toMatch(/icon/);
   });
 
+  test("privacy: the contents rail stays below the sticky header and its links land correctly", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/privacy");
+    const header = (await page.locator("header").first().boundingBox())!;
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(400);
+    const rail = page.getByRole("navigation", { name: "On this page" });
+    const box = (await rail.boundingBox())!;
+    expect(box.y, "rail must not slide under the header").toBeGreaterThanOrEqual(header.height);
+    await expect(rail).toBeInViewport({ ratio: 1 });
+    await rail.getByRole("link", { name: "Your controls" }).click();
+    // "Your controls" is the last section, so the page cannot scroll it to the very top; it must be on screen and clear of the header.
+    await expect(page.locator("#control")).toBeInViewport();
+    await expect.poll(async () => (await page.locator("#control").boundingBox())!.y, { timeout: 4000 }).toBeGreaterThanOrEqual(header.height - 2);
+  });
+
+  test("nav anchors scroll smoothly below the header, mark the section, and flash its heading", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const header = (await page.locator("header").first().boundingBox())!;
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("smooth");
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "How it works" }).click();
+    await expect(page).toHaveURL(/#how$/);
+    await expect.poll(async () => (await page.locator("#how").boundingBox())!.y, { timeout: 4000 }).toBeGreaterThanOrEqual(header.height - 2);
+    await expect.poll(async () => (await page.locator("#how").boundingBox())!.y).toBeLessThan(120);
+    await expect(page.locator("#how-h")).toHaveClass(/anchor-flash/);
+    await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "How it works" })).toHaveAttribute("aria-current", "location");
+    await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "FAQ" }).click();
+    await expect.poll(async () => (await page.locator("#faq").boundingBox())!.y, { timeout: 4000 }).toBeLessThan(120);
+    await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "FAQ" })).toHaveAttribute("aria-current", "location");
+  });
+
+  test("sections below the fold ease in once; reduced motion never hides anything", async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const faq = page.locator("#faq [data-reveal]").first();
+    await expect(faq).toHaveAttribute("data-reveal", "hidden");
+    await page.locator("#faq").scrollIntoViewIfNeeded();
+    await expect(faq).toHaveAttribute("data-reveal", "shown");
+    await expect(faq).toHaveCSS("opacity", "1");
+    const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const rm = await ctx.newPage();
+    await rm.goto("http://localhost:3100/");
+    await rm.waitForTimeout(500);
+    expect(await rm.locator("[data-reveal]").count()).toBe(0);
+    expect(await rm.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("auto");
+    await ctx.close();
+  });
+
+  test("the footer line is centred on every page that has a footer", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const path of ["/", "/privacy", "/definitely-not-a-page"]) {
+      await page.goto(path);
+      const line = page.getByText("Formiq V1.0. No accounts, no analytics, no ads.");
+      expect(await line.evaluate((e) => getComputedStyle(e).textAlign), path).toBe("center");
+      const box = (await line.boundingBox())!;
+      expect(Math.abs(box.x + box.width / 2 - 720), path).toBeLessThanOrEqual(2);
+    }
+  });
+
   test("security headers are present", async ({ request }) => {
     const res = await request.get("/");
     expect(res.headers()["content-security-policy"]).toContain("default-src 'self'");

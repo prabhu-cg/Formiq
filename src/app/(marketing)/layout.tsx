@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from "@/components/marketing/chrome";
+import { AnchorBehavior } from "@/components/marketing/motion";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       >
         Skip to content
       </a>
+      <AnchorBehavior />
       <SiteHeader />
       <main id="main" tabIndex={-1} className="outline-none">
         {children}

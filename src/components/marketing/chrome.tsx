@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/shell/wordmark";
 import { LinkButton } from "@/components/common/link-button";
+import { NavLinks } from "./motion";
 import { ThemeToggle } from "./theme-toggle";
 
 export const WRAP = "mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-16";
@@ -13,9 +14,7 @@ export function SiteHeader() {
           <Wordmark />
         </Link>
         <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
-          <Link href="/#how" className="hidden h-9 items-center rounded-full px-3.5 text-sm font-semibold text-ink hover:bg-secondary md:inline-flex">How it works</Link>
-          <Link href="/#faq" className="hidden h-9 items-center rounded-full px-3.5 text-sm font-semibold text-ink hover:bg-secondary md:inline-flex">FAQ</Link>
-          <Link href="/privacy" className="hidden h-9 items-center rounded-full px-3.5 text-sm font-semibold text-ink hover:bg-secondary sm:inline-flex">Privacy</Link>
+          <NavLinks />
           <ThemeToggle />
           <LinkButton href="/app" size="sm">Try Formiq</LinkButton>
         </nav>
@@ -42,7 +41,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t">
-        <p className={`${WRAP} py-4 text-sm text-muted-foreground`}>Formiq V1.0. No accounts, no analytics, no ads.</p>
+        <p className={`${WRAP} py-4 text-center text-sm text-muted-foreground`}>Formiq V1.0. No accounts, no analytics, no ads.</p>
       </div>
     </footer>
   );

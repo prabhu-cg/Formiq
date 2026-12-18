@@ -328,6 +328,48 @@ h1, h2, .font-display {
   }
 }
 
+/* Marketing motion. Everything is visible by default; these only add travel. */
+html { scroll-behavior: smooth; interpolate-size: allow-keywords; }
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in { animation: hero-in 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 110ms + 60ms); }
+
+[data-reveal="hidden"] { opacity: 0; transform: translateY(16px); }
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* The heading you land on after an in-page link underlines itself in amber, then fades. */
+@keyframes anchor-flash {
+  0% { text-decoration-color: var(--primary); }
+  70% { text-decoration-color: var(--primary); }
+  100% { text-decoration-color: transparent; }
+}
+.anchor-flash {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.16em;
+  animation: anchor-flash 1400ms var(--ease-out) both;
+}
+
+/* FAQ answers glide open and closed where the browser supports it. */
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size var(--dur-drawer) var(--ease-out), content-visibility var(--dur-drawer) var(--ease-out) allow-discrete;
+}
+details[open]::details-content { block-size: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}
+
 /* Marketing: the hero sheet fills in line by line, once. Rows are visible by default; the animation only adds travel. */
 @keyframes sheet-in {
   from { opacity: 0; transform: translateY(8px); }

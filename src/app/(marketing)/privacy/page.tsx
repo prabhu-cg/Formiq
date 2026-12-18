@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacy", description: "What Formiq 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="border-t py-8 first:border-t-0 first:pt-0">
-      <h2 id={id} className="text-2xl leading-tight">{title}</h2>
+      <h2 id={id} className="scroll-mt-24 text-2xl leading-tight">{title}</h2>
       <div className="mt-3 space-y-3 text-md text-ink [&_li]:mt-1.5 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:marker:text-muted-foreground">{children}</div>
     </section>
   );
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
           </Section>
         </div>
       </div>
-      <nav aria-label="On this page" className="lg:sticky lg:top-8">
+      <nav aria-label="On this page" className="lg:sticky lg:top-24">
         <p className="text-sm font-semibold text-foreground">On this page</p>
         <ul className="ledger mt-2 text-base">
           {[["device", "What stays on your device"], ["sent", "What is sent for AI processing"], ["provider", "Which provider"], ["logs", "What the server records"], ["tracking", "Cookies and tracking"], ["control", "Your controls"]].map(([id, label]) => (

@@ -5,6 +5,7 @@ import { LinkButton } from "@/components/common/link-button";
 import { WRAP } from "@/components/marketing/chrome";
 import { BlueprintExample, ComposerExample, HeroSheet, PromptExample, QuestionExample } from "@/components/marketing/sheets";
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/marketing/motion";
 import { buildBlueprint } from "@/blueprint/build";
 import { analyzeIntent } from "@/intent/heuristics";
 import { composePrompt, TARGET_LABELS } from "@/prompt-generator/compose";
@@ -49,15 +50,15 @@ export default function LandingPage() {
       <section aria-labelledby="hero-h" className="bg-surface">
         <div className={`${WRAP} grid items-start gap-x-12 gap-y-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:py-20`}>
         <div className="min-w-0">
-          <h1 id="hero-h" className="text-4xl sm:text-5xl lg:text-6xl">
+          <h1 id="hero-h" className="hero-in text-4xl sm:text-5xl lg:text-6xl" style={{ ["--i" as string]: 0 }}>
             Say it loosely.
             <br />
             Get it exactly.
           </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ink">
+          <p className="hero-in mt-6 max-w-[34rem] text-lg leading-relaxed text-ink" style={{ ["--i" as string]: 1 }}>
             Formiq asks only the questions that would change the result, then writes your AI prompt from a blueprint you can read and edit.
           </p>
-          <form action="/app" method="get" className="mt-8">
+          <form action="/app" method="get" className="hero-in mt-8" style={{ ["--i" as string]: 2 }}>
             <label htmlFor="hero-idea" className="sr-only">Describe what you want to achieve</label>
             <textarea
               id="hero-idea"
@@ -85,16 +86,20 @@ export default function LandingPage() {
       {/* How it works: four stations, each a real screen */}
       <section id="how" aria-labelledby="how-h" className="scroll-mt-20 border-t bg-background py-16 sm:py-24">
         <div className={WRAP}>
-          <h2 id="how-h" className="max-w-[20ch] text-3xl sm:text-4xl lg:text-5xl">From a half-formed thought to a prompt, one sheet at a time.</h2>
+          <Reveal>
+            <h2 id="how-h" className="max-w-[20ch] text-3xl sm:text-4xl lg:text-5xl">From a half-formed thought to a prompt, one sheet at a time.</h2>
+          </Reveal>
           <ol className="mt-12 space-y-16 sm:space-y-24">
             {STATIONS.map((s) => (
-              <li key={s.n} className={`grid items-center gap-x-14 gap-y-6 lg:grid-cols-2 ${s.side === "right" ? "lg:[&>div:first-child]:order-2" : ""}`}>
+              <li key={s.n}>
+                <Reveal className={`grid items-center gap-x-14 gap-y-6 lg:grid-cols-2 ${s.side === "right" ? "lg:[&>div:first-child]:order-2" : ""}`}>
                 <div className="max-w-[30rem]">
                   <p className="font-display text-4xl leading-none text-primary-text" aria-hidden>{s.n}</p>
                   <h3 className="mt-3 font-display text-3xl leading-tight font-medium text-foreground">{s.title}</h3>
                   <p className="mt-3 text-md leading-relaxed text-ink">{s.body}</p>
                 </div>
                 <div className={s.side === "right" ? "lg:justify-self-start" : "lg:justify-self-end"}>{s.node}</div>
+                </Reveal>
               </li>
             ))}
           </ol>
@@ -104,14 +109,15 @@ export default function LandingPage() {
       {/* Provenance: the idea only Formiq proves */}
       <section id="honest" aria-labelledby="honest-h" className="scroll-mt-20 border-t bg-surface py-16 sm:py-24">
         <div className={`${WRAP} grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]`}>
-          <div>
+          <Reveal>
             <h2 id="honest-h" className="max-w-[16ch] text-3xl sm:text-4xl lg:text-5xl">Every line says where it came from.</h2>
             <p className="mt-5 max-w-[36rem] text-lg leading-relaxed text-ink">
               The gaps in a vague idea tend to get filled with guesses nobody sees. Formiq marks them. What you said stays yours, what it read between the lines is flagged, and what it had to assume is labelled so you can change it.
             </p>
             <p className="font-display mt-8 max-w-[24ch] text-2xl leading-snug text-foreground">What it can&rsquo;t know, it asks. What you didn&rsquo;t say is marked, never silently added.</p>
-          </div>
-          <ul className="ledger self-start rounded-2xl border bg-card px-5 sm:px-6">
+          </Reveal>
+          <Reveal delay={140} className="self-start">
+          <ul className="ledger rounded-2xl border bg-card px-5 sm:px-6">
             {[
               ["confirmed", "You said it", "You typed it, or you answered a question. This part is yours."],
               ["inferred", "Formiq inferred it", "Read between the lines of what you wrote. Worth a quick check."],
@@ -126,13 +132,17 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+          </Reveal>
         </div>
       </section>
 
       {/* Capabilities as a ledger, not a card grid */}
       <section id="features" aria-labelledby="features-h" className="scroll-mt-20 border-t bg-background py-16 sm:py-24">
         <div className={`${WRAP} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]`}>
-          <h2 id="features-h" className="text-2xl sm:text-3xl lg:text-4xl lg:sticky lg:top-8 lg:self-start">Everything stays in your hands.</h2>
+          <Reveal className="lg:sticky lg:top-24 lg:self-start">
+            <h2 id="features-h" className="text-2xl sm:text-3xl lg:text-4xl">Everything stays in your hands.</h2>
+          </Reveal>
+          <Reveal delay={120}>
           <dl className="ledger">
             {FEATURES.map(([t, b]) => (
               <div key={t} className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[13rem_minmax(0,1fr)]">
@@ -141,24 +151,27 @@ export default function LandingPage() {
               </div>
             ))}
           </dl>
+          </Reveal>
         </div>
       </section>
 
       {/* Same blueprint, four layouts (generated by the real composer) */}
       <section id="layouts" aria-labelledby="layouts-h" className="scroll-mt-20 border-t bg-surface py-16 sm:py-24">
         <div className={WRAP}>
-          <div className="grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+          <Reveal className="grid gap-x-16 gap-y-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
             <h2 id="layouts-h" className="max-w-[16ch] text-3xl sm:text-4xl lg:text-5xl">One blueprint, four layouts.</h2>
             <p className="max-w-[40rem] self-end text-lg leading-relaxed text-ink">
               The content is identical. Only the layout changes: plain headings, Markdown, XML-style tags, or persona and task labels. Formiq hasn&rsquo;t tested how any model performs with each, so choose whichever your tool handles best.
             </p>
-          </div>
+          </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {SAMPLE_LAYOUTS.map(({ target, text }) => (
-              <figure key={target} className="min-w-0">
+            {SAMPLE_LAYOUTS.map(({ target, text }, i) => (
+              <Reveal key={target} delay={i * 90} className="min-w-0">
+              <figure>
                 <figcaption className="mb-2 text-sm font-semibold text-foreground">{TARGET_LABELS[target]}</figcaption>
                 <pre tabIndex={0} aria-label={`${TARGET_LABELS[target]} layout, excerpt`} className="prompt-text h-64 overflow-auto rounded-2xl border bg-card p-4 whitespace-pre-wrap text-ink">{text}</pre>
               </figure>
+              </Reveal>
             ))}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">Excerpts of the same example prompt, produced by Formiq&rsquo;s own composer.</p>
@@ -168,13 +181,14 @@ export default function LandingPage() {
       {/* Privacy summary */}
       <section id="privacy" aria-labelledby="privacy-h" className="scroll-mt-20 border-t bg-background py-16 sm:py-24">
         <div className={`${WRAP} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]`}>
-          <div>
+          <Reveal>
             <h2 id="privacy-h" className="max-w-[14ch] text-3xl sm:text-4xl lg:text-5xl">Private by default.</h2>
             <p className="mt-5 max-w-[30rem] text-lg leading-relaxed text-ink">No account, no analytics, no ads. Here is exactly what happens to your text.</p>
             <p className="mt-6">
               <Link href="/privacy" className="font-semibold text-primary-text underline underline-offset-4">Read the full privacy details</Link>
             </p>
-          </div>
+          </Reveal>
+          <Reveal delay={140}>
           <dl className="ledger rounded-2xl border bg-surface px-5 sm:px-6">
             {[
               ["It lives on your device", "Projects, answers, blueprints and prompts are saved in your browser. There are no accounts and no server database."],
@@ -187,13 +201,17 @@ export default function LandingPage() {
               </div>
             ))}
           </dl>
+          </Reveal>
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq" aria-labelledby="faq-h" className="scroll-mt-20 border-t bg-surface py-16 sm:py-24">
         <div className={`${WRAP} grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]`}>
-          <h2 id="faq-h" className="text-2xl sm:text-3xl lg:text-4xl">Questions, answered plainly.</h2>
+          <Reveal>
+            <h2 id="faq-h" className="text-2xl sm:text-3xl lg:text-4xl">Questions, answered plainly.</h2>
+          </Reveal>
+          <Reveal delay={120}>
           <div className="ledger max-w-[46rem]">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group py-4">
@@ -205,12 +223,13 @@ export default function LandingPage() {
               </details>
             ))}
           </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Close */}
       <section aria-labelledby="close-h" className="border-t bg-background py-20 sm:py-28">
-        <div className={`${WRAP} text-center`}>
+        <Reveal className={`${WRAP} text-center`}>
           <h2 id="close-h" className="mx-auto max-w-[18ch] text-3xl sm:text-4xl lg:text-5xl">Start with the idea you have.</h2>
           <p className="mx-auto mt-4 max-w-[34rem] text-lg text-ink">It doesn&rsquo;t have to be perfect. That&rsquo;s what the questions are for.</p>
           <div className="mt-8">
@@ -218,7 +237,7 @@ export default function LandingPage() {
               Try Formiq <ArrowRight data-icon="inline-end" />
             </LinkButton>
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

@@ -176,7 +176,15 @@ A warm paper-and-butter neutral field with one amber accent and a ochre text twi
 **The Ochre Text Rule.** Amber never carries text; text that needs the accent is Ochre (#826400), and text on amber is Charcoal.
 **The Meaning-Only Rule.** Status tones appear for provenance, state and validation, never as decoration.
 
-**The Alternating Sheets Rule.** Marketing sections alternate desk cream (bg-surface) and white paper (bg-background): hero cream, then white, cream, white, cream, white, cream, white (closing CTA), then a cream footer. Inside a cream section cards and example sheets are white (bg-card); inside a white section they are cream (bg-surface). The sticky header is white. Insert or remove a section only in a way that keeps the alternation.
+**The Alternating Sheets Rule.** Marketing sections alternate desk cream (bg-surface) and white paper (bg-background): hero cream, then white, cream, white, cream, white, cream, white (closing CTA), then a cream footer whose closing line "Formiq V1.0. No accounts, no analytics, no ads." is centred. Inside a cream section cards and example sheets are white (bg-card); inside a white section they are cream (bg-surface). The sticky header is white. Insert or remove a section only in a way that keeps the alternation.
+
+**The Marketing Motion Extension Rule.** The user explicitly asked for animation on the marketing site and its navbar anchor links, so marketing deliberately goes beyond Ordo's feedback-only motion. This is a scoped, declared extension; the app stays feedback only (140-220ms). All marketing motion uses `--ease-out`, animates only opacity and 14-16px of vertical travel, and is additive: content is visible without it.
+- **Hero entrance** (`.hero-in`): h1, lede and form ease up 14px and fade in over 420ms, staggered 110ms; the hero sheet rows still settle one by one (220ms, 150ms stagger).
+- **Scroll reveal** (`<Reveal>`): blocks that start below the fold are hidden, then ease in once (opacity plus 16px, 420ms, optional stagger). Visible by default: no-JS, already-on-screen blocks and reduced motion are never hidden (`data-reveal`, overridden by a reduced-motion rule).
+- **In-page links:** html `scroll-behavior: smooth`; `<AnchorBehavior>` handles same-page hash clicks (smooth scrollIntoView, header-aware via scroll-mt-20, history.pushState) and flashes the landed heading with a 1.4s amber underline (`.anchor-flash`) that fades out.
+- **Scroll-spy:** the How it works and FAQ header links take an Amber Wash pill and `aria-current="location"` for the section being read; Privacy takes `aria-current="page"` on /privacy.
+- **FAQ:** answers glide open and closed via a `::details-content` block-size transition (`interpolate-size: allow-keywords`), as progressive enhancement.
+- **Reduced motion:** scroll-behavior auto, reveals and flash disabled.
 
 ## Typography
 
@@ -201,7 +209,7 @@ A warm paper-and-butter neutral field with one amber accent and a ochre text twi
 
 ## Layout
 
-A single-column working surface in a desk frame. App shell: the `<main>` area is white paper (bg-background) while the 240px sidebar, top bar and bottom tabs are desk. The sidebar collapses to a 68px icon rail below the lg breakpoint and to bottom tabs on mobile, a 56px header, content on paper cards over the desk wash. Marketing: a sticky 64px header (`sticky top-0 z-30`, white paper with a hairline; anchored sections use scroll-mt-20), content wrapped to a centered container, hero as a grid of a 34rem text column plus a 1fr column in which the tilted sheet fills about 560px, then ruled sections alternating cream and white (see The Alternating Sheets Rule). A visible "Mock AI" disclosure line sits under the hero action. "Private by default" is a lead sentence plus a ruled definition list with no icons; the privacy page adds a sticky "On this page" rail.
+A single-column working surface in a desk frame. App shell: the `<main>` area is white paper (bg-background) while the 240px sidebar, top bar and bottom tabs are desk. The sidebar collapses to a 68px icon rail below the lg breakpoint and to bottom tabs on mobile, a 56px header, content on paper cards over the desk wash. Marketing: a sticky 64px header (`sticky top-0 z-30`, white paper with a hairline; anchored sections use scroll-mt-20, privacy headings scroll-mt-24; sticky sidebars that must clear it, the privacy "On this page" rail and the "Everything stays in your hands" heading, sit at top-24), content wrapped to a centered container, hero as a grid of a 34rem text column plus a 1fr column in which the tilted sheet fills about 560px, then ruled sections alternating cream and white (see The Alternating Sheets Rule). A visible "Mock AI" disclosure line sits under the hero action. "Private by default" is a lead sentence plus a ruled definition list with no icons; the privacy page adds a sticky "On this page" rail.
 
 Rhythm is hairline-ruled rows (`ledger`: 1px top border between children) with 12px row padding, cards padded 20-32px, and gaps in a 4/8 base. Reading text is capped at 68ch. Sticky action bars reserve scroll padding (9.5rem mobile, 6rem from md) so focus is never covered.
 
@@ -257,7 +265,8 @@ Icons derive from the logo: `icon.svg` (dark swoosh switches to #faf8f2 under pr
 - **Do** use Ochre (#826400) for accent text, links and the focus ring.
 - **Do** mark every inferred or defaulted line with a Provenance Marker; keep icon plus text.
 - **Do** keep focus visible: 2px solid ring color, 2px offset, full strength (>=3:1 on paper and desk).
-- **Do** keep motion to feedback: 140ms menus, 180ms dialogs, 220ms drawers and the ledger-in row, all on `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion collapses all durations to near zero.
+- **Do** keep app motion to feedback: 140ms menus, 180ms dialogs, 220ms drawers and the ledger-in row, all on `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion collapses all durations to near zero.
+- **Do** confine larger motion to the marketing site (see The Marketing Motion Extension Rule), keep content visible by default, and let reduced motion switch it off.
 - **Do** alternate marketing sections cream and white, and flip card ground against the section (white cards on cream, cream cards on white).
 - **Do** caption every illustrative mockup "Example".
 

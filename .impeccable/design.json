@@ -232,6 +232,26 @@
         "name": "dur-drawer",
         "value": "220ms",
         "purpose": "Drawers, ledger-in row, hero sheet-in rows (150ms stagger)."
+      },
+      {
+        "name": "hero-in",
+        "value": "420ms var(--ease-out), 110ms stagger, 14px travel",
+        "purpose": "Marketing hero entrance (.hero-in). Marketing only."
+      },
+      {
+        "name": "reveal",
+        "value": "420ms var(--ease-out), 16px travel, optional stagger",
+        "purpose": "Marketing scroll reveal (data-reveal), once, visible by default."
+      },
+      {
+        "name": "anchor-flash",
+        "value": "1400ms amber text-decoration-color fade",
+        "purpose": "Landing heading after an in-page link."
+      },
+      {
+        "name": "details-content",
+        "value": "block-size 220ms var(--ease-out)",
+        "purpose": "FAQ open/close, progressive enhancement."
       }
     ],
     "breakpoints": [
@@ -365,6 +385,11 @@
         "name": "The Alternating Sheets Rule",
         "body": "Marketing sections alternate desk cream (bg-surface) and white paper (bg-background): hero cream, then white, cream, white, cream, white, cream, white (closing CTA), then a cream footer. Inside a cream section cards and example sheets are white (bg-card); inside a white section they are cream (bg-surface). The sticky header is white. Insert or remove a section only in a way that keeps the alternation.",
         "section": "colors"
+      },
+      {
+        "name": "The Marketing Motion Extension Rule",
+        "body": "The user explicitly asked for animation on the marketing site and its navbar anchor links, so marketing deliberately goes beyond Ordo's feedback-only motion. This is a scoped, declared extension; the app stays feedback only (140-220ms). All marketing motion uses `--ease-out`, animates only opacity and 14-16px of vertical travel, and is additive: content is visible without it. Hero entrance, scroll reveal, smooth anchors with amber heading flash, scroll-spy pill, animated FAQ and reduced-motion handling are all recorded in DESIGN.md.",
+        "section": "colors"
       }
     ],
     "dos": [
@@ -373,7 +398,8 @@
       "**Do** use Ochre (#826400) for accent text, links and the focus ring.",
       "**Do** mark every inferred or defaulted line with a Provenance Marker; keep icon plus text.",
       "**Do** keep focus visible: 2px solid ring color, 2px offset, full strength (>=3:1 on paper and desk).",
-      "**Do** keep motion to feedback: 140ms menus, 180ms dialogs, 220ms drawers and the ledger-in row, all on `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion collapses all durations to near zero.",
+      "**Do** keep app motion to feedback: 140ms menus, 180ms dialogs, 220ms drawers and the ledger-in row, all on `cubic-bezier(0.16, 1, 0.3, 1)`; reduced motion collapses all durations to near zero.",
+      "**Do** confine larger motion to the marketing site (see The Marketing Motion Extension Rule), keep content visible by default, and let reduced motion switch it off.",
       "**Do** alternate marketing sections cream and white, and flip card ground against the section (white cards on cream, cream cards on white).",
       "**Do** caption every illustrative mockup \"Example\"."
     ],
