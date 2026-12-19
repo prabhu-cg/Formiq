@@ -93,6 +93,14 @@ const TOPIC_PATTERNS: Partial<Record<Topic, RegExp>> = {
   timeline: /\b(deadline|by (?:the )?(?:end of|next|tomorrow|friday|monday|tuesday|wednesday|thursday|saturday|sunday)|within \d+ (?:days?|weeks?|hours?|months?)|asap|this week|next week|q[1-4])\b/i,
   data_source: /\b(csv|spreadsheet|dataset|database|json|survey results|data from|table of|excel file|attached|my data)\b/i,
   edge_cases: /\b(edge cases?|error handling|corner cases?|failure modes?|fallback)\b/i,
+  compliance: /\b(gdpr|hipaa|ccpa|pci|sox|iso\s?\d{4,5}|compliance|regulat\w+|privacy law)\b/i,
+  jurisdiction: /\b(in the (?:us|u\.s\.|uk|eu|united states|united kingdom|european union)|california|texas|new york|india|canada|australia|germany|jurisdiction|uk law|us law)\b/i,
+  integration: /\b(integrat\w+|webhooks?|connect(?:s|ed)? to|sync(?:s|ed)? with|zapier|stripe|slack|salesforce|hubspot|rest api|graphql)\b/i,
+  budget: /\b(budget|[$₹€£]\s?\d|\d+\s?(?:usd|eur|inr|gbp)|cost(?:s)?\b|cheap|free of charge)\b/i,
+  stakeholders: /\b(stakeholders?|board of|investors?|executives?|leadership team|ceo|cfo|cto|steering committee)\b/i,
+  brand_voice: /\b(brand voice|our voice|style guide|brand guidelines|voice and tone)\b/i,
+  risk: /\b(risks?|downsides?|worst case|failure mode|what could go wrong)\b/i,
+  team_size: /\b(team of \d+|\d+\s(?:people|employees|developers|engineers|designers)|solo (?:founder|developer)|just me|small team)\b/i,
   background: /\b(currently|right now|at the moment|we (?:are|have|run)|i (?:am|have|run|work|own|manage)|my (?:company|business|startup|team|project|site|store|app|class)|our (?:company|team|product|app|site|store))\b/i,
 };
 
@@ -169,6 +177,9 @@ export const CATEGORY_TOPICS: Record<Category, TopicRule[]> = {
     ["constraints", "medium", "Budget, time or policy limits narrow the options."],
     ["timeline", "medium", "Deadlines change scope."],
     ["data_source", "low", "Existing figures prevent made-up numbers."],
+    ["stakeholders", "medium", "Who has to be convinced shapes tone and evidence."],
+    ["budget", "medium", "Money limits decide which options are realistic."],
+    ["risk", "low", "Naming risks up front stops them being glossed over."],
   ],
   design: [
     ["audience", "critical", "Design decisions follow the intended users."],
@@ -188,8 +199,10 @@ export const CATEGORY_TOPICS: Record<Category, TopicRule[]> = {
     ["format", "medium", "Code, design doc, review or tests?"],
     ["constraints", "medium", "Performance, compatibility or library limits."],
     ["success_criteria", "medium", "How correctness will be checked."],
+    ["integration", "medium", "Existing services or APIs it must work with change the design."],
     ["edge_cases", "low", "Failure and unusual inputs to handle."],
     ["expertise_level", "low", "Sets how much explanation to include."],
+    ["team_size", "low", "Who will maintain it affects how much structure it needs."],
   ],
   research: [
     ["scope", "critical", "A research question needs boundaries to be answerable."],
@@ -209,6 +222,8 @@ export const CATEGORY_TOPICS: Record<Category, TopicRule[]> = {
     ["format", "high", "Which assets to produce."],
     ["constraints", "medium", "Budget, compliance, brand rules."],
     ["success_criteria", "medium", "Metrics that define success."],
+    ["budget", "medium", "Spend decides channels and ambition."],
+    ["brand_voice", "medium", "An existing voice keeps the copy consistent."],
     ["examples", "low", "Reference campaigns or competitors."],
     ["length", "low", "Copy length."],
   ],
@@ -264,10 +279,84 @@ export const CATEGORY_TOPICS: Record<Category, TopicRule[]> = {
 
 const IMPACT_ORDER: Record<Impact, number> = { critical: 0, high: 1, medium: 2, low: 3 };
 
+/* ---------- industry awareness ---------- */
+
+export interface Industry {
+  id: string;
+  label: string;
+  keywords: string[];
+  topics: TopicRule[];
+  regulated: boolean;
+  extension: { title: string; items: string[] };
+}
+
+export const INDUSTRIES: Industry[] = [
+  {
+    id: "healthcare", label: "Healthcare", regulated: true,
+    keywords: ["patient", "patients", "clinic", "clinical", "hospital", "medical", "health", "doctor", "nurse", "therapy", "therapist", "pharmacy", "symptom", "diagnosis", "wellness"],
+    topics: [["compliance", "critical", "Health content often falls under privacy and medical-advice rules."], ["jurisdiction", "high", "Health regulation differs by country."], ["audience", "high", "Patients, clinicians and the public need very different language."]],
+    extension: { title: "Healthcare considerations", items: ["Do not give individualised medical advice; point to a qualified professional for decisions about care.", "Never include real patient data or identifiers.", "Use plain, non-alarming language a patient can follow."] },
+  },
+  {
+    id: "finance", label: "Finance", regulated: true,
+    keywords: ["bank", "banking", "invest", "investing", "investment", "loan", "mortgage", "tax", "accounting", "insurance", "fintech", "trading", "portfolio", "credit", "audit", "bookkeeping"],
+    topics: [["compliance", "high", "Financial content is usually regulated."], ["jurisdiction", "high", "Rules and tax treatment differ by country."], ["risk", "medium", "Risks should be stated, not glossed over."]],
+    extension: { title: "Finance considerations", items: ["State that this is general information, not personalised financial advice.", "Do not invent figures; use only the numbers provided and show any calculation.", "State the assumptions behind every projection."] },
+  },
+  {
+    id: "legal", label: "Legal", regulated: true,
+    keywords: ["contract", "lawyer", "attorney", "legal", "clause", "lawsuit", "litigation", "terms of service", "privacy policy", "nda", "trademark", "copyright", "gdpr"],
+    topics: [["jurisdiction", "critical", "Law depends on where it applies."], ["compliance", "high", "Name the regulation or standard that applies."]],
+    extension: { title: "Legal considerations", items: ["Say that this is not legal advice and should be reviewed by a qualified professional.", "State the jurisdiction assumed.", "Flag any clause or claim that carries legal risk instead of smoothing it over."] },
+  },
+  {
+    id: "ecommerce", label: "E-commerce", regulated: false,
+    keywords: ["store", "shop", "ecommerce", "e-commerce", "product page", "checkout", "cart", "shopify", "sku", "inventory", "dropship", "storefront"],
+    topics: [["brand_voice", "medium", "Product copy needs one consistent voice."], ["platform", "medium", "Shopify, marketplace or own site changes the format."], ["budget", "low", "Promotion budget changes the plan."]],
+    extension: { title: "E-commerce considerations", items: ["Use only product facts that were provided; do not invent specifications or claims.", "End each customer-facing piece with one clear call to action."] },
+  },
+  {
+    id: "saas", label: "Software / SaaS", regulated: false,
+    keywords: ["saas", "subscription", "onboarding", "churn", "mrr", "b2b software", "feature release", "changelog", "api documentation", "developer platform", "freemium"],
+    topics: [["integration", "medium", "Integrations shape what is possible."], ["team_size", "low", "Team size sets how much process fits."], ["success_criteria", "high", "Product work needs a measurable signal."]],
+    extension: { title: "Software product considerations", items: ["Describe the user's job to be done before describing features.", "Separate must-have behaviour from nice-to-have behaviour."] },
+  },
+  {
+    id: "education", label: "Education", regulated: false,
+    keywords: ["school", "classroom", "curriculum", "university", "lecture", "syllabus", "students", "teacher", "teaching", "lesson plan", "homework", "exam"],
+    topics: [["expertise_level", "high", "Learner level decides everything."], ["success_criteria", "medium", "Learning goals should be checkable."]],
+    extension: { title: "Education considerations", items: ["State measurable learning objectives.", "Keep content and examples age-appropriate for the learners."] },
+  },
+  {
+    id: "nonprofit", label: "Non-profit", regulated: false,
+    keywords: ["nonprofit", "non-profit", "charity", "donor", "donation", "fundraising", "volunteer", "ngo", "grant proposal"],
+    topics: [["stakeholders", "medium", "Donors, board and beneficiaries each need different messages."], ["budget", "medium", "Limited budgets change what is realistic."]],
+    extension: { title: "Non-profit considerations", items: ["Keep the focus on the people or cause served, with respectful language.", "Use only impact figures that were provided."] },
+  },
+  {
+    id: "real_estate", label: "Real estate", regulated: false,
+    keywords: ["real estate", "property", "listing", "landlord", "tenant", "rental", "realtor", "mortgage broker", "open house"],
+    topics: [["jurisdiction", "medium", "Property rules are local."], ["audience", "high", "Buyers, sellers and renters respond to different things."]],
+    extension: { title: "Real estate considerations", items: ["Use only property facts that were provided.", "Avoid language that could be read as discriminatory in housing."] },
+  },
+];
+
+export function detectIndustry(text: string): Industry | null {
+  let best: { ind: Industry; score: number } | null = null;
+  for (const ind of INDUSTRIES) {
+    const hits = ind.keywords.filter((k) => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")}\\b`, "i").test(text)).length;
+    if (hits >= 1 && (!best || hits > best.score)) best = { ind, score: hits };
+  }
+  // One keyword is enough for strongly regulated fields; weaker industries need two.
+  if (!best) return null;
+  return best.ind.regulated || best.score >= 2 ? best.ind : null;
+}
+
 export function computeMissing(
   primary: Category,
   secondary: Category[],
   known: Set<Topic>,
+  industry?: Industry | null,
 ): MissingInfo[] {
   const map = new Map<Topic, MissingInfo>();
   const add = (rules: TopicRule[], downgrade: boolean) => {
@@ -280,7 +369,8 @@ export function computeMissing(
   };
   add(CATEGORY_TOPICS[primary], false);
   for (const s of secondary) add(CATEGORY_TOPICS[s].filter(([, i]) => i !== "low"), true);
-  return [...map.values()].sort((a, b) => IMPACT_ORDER[a.impact] - IMPACT_ORDER[b.impact]).slice(0, 14);
+  if (industry) add(industry.topics, false);
+  return [...map.values()].sort((a, b) => IMPACT_ORDER[a.impact] - IMPACT_ORDER[b.impact]).slice(0, 16);
 }
 
 /* ---------- ambiguity & contradictions ---------- */
@@ -303,7 +393,7 @@ export function detectAmbiguities(text: string): { text: string; why: string }[]
   return out;
 }
 
-const ANTONYMS: [RegExp, RegExp, string][] = [
+export const ANTONYMS: [RegExp, RegExp, string][] = [
   [/\b(short|brief|concise|one-?pager|tl;?dr)\b/i, /\b(long|detailed|in-depth|comprehensive|exhaustive|thorough)\b/i, "length (short vs. detailed)"],
   [/\b(formal|professional|academic)\b/i, /\b(casual|informal|playful|slang|chatty)\b/i, "tone (formal vs. casual)"],
   [/\b(simple|basic|beginner)\b/i, /\b(advanced|expert|sophisticated|complex)\b/i, "complexity (simple vs. advanced)"],
@@ -314,14 +404,71 @@ const ANTONYMS: [RegExp, RegExp, string][] = [
   [/\b(serious)\b/i, /\b(funny|humorous|witty|joke)\b/i, "tone (serious vs. humorous)"],
 ];
 
-export function detectContradictions(text: string): { text: string; between: string[] }[] {
-  const out: { text: string; between: string[] }[] = [];
+const NUM = "(\\d[\\d,]*(?:\\.\\d+)?)";
+const UNIT = "(words?|characters?|pages?|slides?|minutes?|sentences?|paragraphs?|bullets?|items?|lines?)";
+const toNum = (s: string) => Number(s.replace(/,/g, ""));
+
+/** Pull "at most N unit" and "at least N unit" limits out of free text. */
+export function extractLimits(text: string): { max: { n: number; unit: string; text: string }[]; min: { n: number; unit: string; text: string }[] } {
+  const max: { n: number; unit: string; text: string }[] = [];
+  const min: { n: number; unit: string; text: string }[] = [];
+  const maxRe = new RegExp(`\\b(?:under|below|less than|fewer than|no more than|at most|maximum(?: of)?|max(?:imum)?|up to|within|limit(?:ed)? to)\\s+${NUM}\\s*${UNIT}`, "gi");
+  const minRe = new RegExp(`\\b(?:over|above|more than|at least|minimum(?: of)?|min(?:imum)?|no fewer than|no less than)\\s+${NUM}\\s*${UNIT}`, "gi");
+  for (const m of text.matchAll(maxRe)) max.push({ n: toNum(m[1]), unit: m[2].toLowerCase().replace(/s$/, ""), text: m[0] });
+  for (const m of text.matchAll(minRe)) min.push({ n: toNum(m[1]), unit: m[2].toLowerCase().replace(/s$/, ""), text: m[0] });
+  return { max, min };
+}
+
+export function detectContradictions(text: string, deliverableCount = 0): { text: string; between: string[]; kind?: "wording" | "numeric" | "scope" | "feasibility" }[] {
+  const out: { text: string; between: string[]; kind?: "wording" | "numeric" | "scope" | "feasibility" }[] = [];
   for (const [a, b, label] of ANTONYMS) {
     const ma = text.match(a);
     const mb = text.match(b);
-    if (ma && mb) out.push({ text: `Possible conflict in ${label}`, between: [ma[0], mb[0]] });
+    if (ma && mb) out.push({ text: `Possible conflict in ${label}`, between: [ma[0], mb[0]], kind: "wording" });
   }
-  return out.slice(0, 4);
+  // Numeric: a ceiling that sits at or below a floor for the same unit.
+  const { max, min } = extractLimits(text);
+  for (const hi of max) for (const lo of min) {
+    if (hi.unit === lo.unit && lo.n >= hi.n) out.push({ text: `The ${hi.unit} limits can't both be met`, between: [hi.text, lo.text], kind: "numeric" });
+  }
+  // Feasibility: a tiny word budget spread over several distinct deliverables.
+  const words = max.find((m) => m.unit === "word");
+  if (words && deliverableCount >= 3 && words.n / deliverableCount < 60) {
+    out.push({ text: `${words.n} words is very tight for ${deliverableCount} separate deliverables`, between: [words.text, `${deliverableCount} deliverables`], kind: "feasibility" });
+  }
+  if (/\b(?:today|asap|urgent(?:ly)?|right now|within the hour)\b/i.test(text) && /\b(?:comprehensive|exhaustive|full-?stack|end-to-end|in-depth)\b/i.test(text) && deliverableCount >= 2) {
+    out.push({ text: "An urgent deadline and a comprehensive scope pull in opposite directions", between: ["urgent", "comprehensive"], kind: "scope" });
+  }
+  return out.slice(0, 6);
+}
+
+/* ---------- requirement dependencies ---------- */
+
+const DEP_PATTERNS: { re: RegExp; order: "before" | "after" | "needs" }[] = [
+  { re: /([^.;\n]{6,100}?)\s+(?:before|prior to)\s+([^.;\n]{6,100})/i, order: "before" },
+  { re: /([^.;\n]{6,100}?)\s+(?:after|once|as soon as)\s+([^.;\n]{6,100})/i, order: "after" },
+  { re: /([^.;\n]{6,100}?)\s+(?:depends on|requires|relies on|needs)\s+([^.;\n]{6,100})/i, order: "needs" },
+  { re: /(?:first|start by)\s+([^.;\n,]{6,100}?)[,;]?\s+then\s+([^.;\n]{6,100})/i, order: "before" },
+];
+
+/** "A before B", "B after A", "B depends on A", "first A then B": prerequisite -> dependent. */
+export function detectDependencies(text: string): { from: string; to: string; why: string }[] {
+  const out: { from: string; to: string; why: string }[] = [];
+  for (const sentence of splitSentences(text)) {
+    for (const { re, order } of DEP_PATTERNS) {
+      const m = sentence.match(re);
+      if (!m) continue;
+      const clean = (x: string) => truncate(x.replace(/^(?:and|then|also|please)\s+/i, "").replace(/[,;]+$/, "").trim(), 120);
+      const [a, b] = [clean(m[1]), clean(m[2])];
+      const [from, to] = order === "before" ? [a, b] : [b, a];
+      if (from && to && from.toLowerCase() !== to.toLowerCase() && !out.some((d) => d.from === from && d.to === to)) {
+        out.push({ from, to, why: order === "before" ? "Stated as coming first." : order === "after" ? "Stated as happening afterwards." : "Stated as a dependency." });
+      }
+      break;
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
 }
 
 /* ---------- extraction ---------- */
@@ -338,12 +485,33 @@ function objectiveFrom(text: string): string {
   return truncate(first.replace(/\s+/g, " ").trim(), 240);
 }
 
-function complexityOf(text: string, deliverables: string[], cats: number): IntentAnalysis["complexity"] {
+const INTEGRATION_WORDS = /\b(api|apis|integrat\w+|sync|webhook|database|auth(?:entication)?|login|payments?|checkout|third[- ]party|migration|deploy\w*)\b/i;
+const ORDER_WORDS = /\b(then|after|before|once|followed by|first|finally)\b/gi;
+const SCALE_WORDS = /\b(end-to-end|full[- ]stack|platform|system|architecture|multiple|several|entire|complete|comprehensive|enterprise|multi-?tenant)\b/i;
+
+/** Multi-signal complexity score. Every point is explained so the UI can say why a task counts as complex. */
+export function scoreComplexity(text: string, deliverables: string[], categoryCount: number, constraintCount: number, industry: Industry | null): { level: IntentAnalysis["complexity"]; signals: string[]; score: number } {
   const words = wordCount(text);
-  const bigWords = /\b(end-to-end|full[- ]stack|platform|system|architecture|multiple|several|entire|complete|comprehensive|integration)\b/i.test(text);
-  if (words > 120 || deliverables.length >= 3 || (bigWords && words > 25) || cats >= 3) return "complex";
-  if (words < 20 && deliverables.length <= 1 && !bigWords) return "simple";
-  return "moderate";
+  const signals: string[] = [];
+  let score = 0;
+  const add = (pts: number, why: string) => { score += pts; signals.push(why); };
+  if (words > 150) add(3, "A long, detailed description");
+  else if (words > 60) add(2, "A fairly detailed description");
+  else if (words > 25) add(1, "More than a one-line request");
+  if (deliverables.length >= 3) add(3, `${deliverables.length} separate deliverables`);
+  else if (deliverables.length === 2) add(1, "Two deliverables");
+  if (categoryCount >= 3) add(2, "Spans several kinds of work");
+  else if (categoryCount === 2) add(1, "Touches two kinds of work");
+  if (INTEGRATION_WORDS.test(text)) add(2, "Mentions integrations or external systems");
+  const steps = (text.match(ORDER_WORDS) ?? []).length;
+  if (steps >= 3) add(2, "Several steps that depend on order");
+  else if (steps >= 1 && words > 25) add(1, "At least one ordering requirement");
+  if (constraintCount >= 4) add(2, `${constraintCount} separate constraints`);
+  else if (constraintCount >= 2) add(1, `${constraintCount} constraints to satisfy together`);
+  if (SCALE_WORDS.test(text) && words > 25) add(1, "Wording that implies a large scope");
+  if (industry?.regulated) add(2, `${industry.label} work usually carries compliance duties`);
+  const level = score >= 7 ? "complex" : score >= 3 ? "moderate" : "simple";
+  return { level, signals: signals.slice(0, 8), score };
 }
 
 export function analyzeIntent(rawDescription: string): IntentAnalysis {
@@ -352,7 +520,8 @@ export function analyzeIntent(rawDescription: string): IntentAnalysis {
   const deliverables = detectDeliverables(text);
   const knownTopicsList = detectKnownTopics(text, deliverables);
   const known = new Set(knownTopicsList.map((k) => k.topic));
-  const missing = computeMissing(cls.primary, cls.secondary, known);
+  const industry = detectIndustry(text);
+  const missing = computeMissing(cls.primary, cls.secondary, known, industry);
   const words = wordCount(text);
 
   const sentences = splitSentences(text);
@@ -370,6 +539,7 @@ export function analyzeIntent(rawDescription: string): IntentAnalysis {
   });
 
   const cats = 1 + cls.secondary.length;
+  const cx = scoreComplexity(text, deliverables, cats, constraints.length, industry);
   const objective = item(objectiveFrom(text), "explicit", words < 4 ? 0.5 : 0.9);
 
   const categoryLabel = cls.primary === "general" ? "general" : cls.primary;
@@ -385,12 +555,15 @@ export function analyzeIntent(rawDescription: string): IntentAnalysis {
     categoryConfidence: Number(cls.confidence.toFixed(2)),
     audience,
     deliverables: deliverables.map((d) => item(d, "explicit", 0.8)),
-    complexity: complexityOf(text, deliverables, cats),
+    complexity: cx.level,
     constraints: constraints.slice(0, 12),
     knownRequirements: requirements.slice(0, 12),
     knownTopics: knownTopicsList,
     missingInformation: missing,
     ambiguities: detectAmbiguities(text),
-    contradictions: detectContradictions(text),
+    contradictions: detectContradictions(text, deliverables.length),
+    industry: industry ? industry.id : null,
+    complexitySignals: cx.signals,
+    dependencies: detectDependencies(text),
   };
 }

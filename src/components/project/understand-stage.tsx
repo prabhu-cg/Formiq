@@ -1,7 +1,14 @@
 "use client";
 
 import { AlertTriangle, ArrowRight, Check, Loader2, Pencil, RefreshCw, ShieldAlert, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
+import { ProBadge } from "@/components/common/pro";
+import { CustomDiscoveryDialog } from "@/components/workspace/custom-discovery";
+import { useEntitlements } from "@/entitlements/client";
+import { FEATURE_INFO } from "@/entitlements/plans";
+import { INDUSTRIES } from "@/intent/heuristics";
 import { CATEGORY_LABEL, MockNotice } from "@/components/common/blocks";
 import { ProvenanceBadge, ProvenanceLegend, Tally, toMark } from "@/components/common/provenance";
 import { DEPTH_INFO } from "@/components/workspace/composer";
@@ -9,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { CATEGORIES, DEPTHS, type Category, type Depth, type Impact, type IntentAnalysis, type IntentItem, type Project } from "@/schemas";
+import { CATEGORIES, DEFAULT_CUSTOM_DISCOVERY, DEPTHS, type CustomDiscovery, type Category, type Depth, type Impact, type IntentAnalysis, type IntentItem, type Project } from "@/schemas";
 import { detectInjection } from "@/utils/security";
 
 const IMPACT: Record<Impact, { label: string; cls: string }> = {
@@ -55,6 +62,7 @@ export function UnderstandStage({
   onPatchIntent,
   onStart,
   onDepth,
+  onCustom,
   onReanalyze,
 }: {
   project: Project;
@@ -64,9 +72,12 @@ export function UnderstandStage({
   onPatchIntent: (patch: Partial<IntentAnalysis>) => void;
   onStart: () => void;
   onDepth: (d: Depth) => void;
+  onCustom: (c: CustomDiscovery) => void;
   onReanalyze: () => void;
 }) {
   const intent = project.intent;
+  const { can } = useEntitlements();
+  const router = useRouter();
   const [editingObjective, setEditingObjective] = useState(false);
   const [objective, setObjective] = useState("");
 
@@ -172,6 +183,37 @@ export function UnderstandStage({
           </div>
         </Row>
 
+        {(intent.complexitySignals?.length || intent.industry) && (
+          <Row label="Why it reads this way">
+            <div className="space-y-2 text-sm">
+              {intent.industry && (
+                <p>
+                  <span className="font-semibold text-foreground">Field: </span>
+                  {INDUSTRIES.find((i) => i.id === intent.industry)?.label ?? intent.industry}. Formiq will suggest field-specific cautions in the blueprint, marked inferred so you can remove them.
+                </p>
+              )}
+              {intent.complexitySignals && intent.complexitySignals.length > 0 && (
+                <div>
+                  <p className="font-semibold text-foreground">Signals behind the “{intent.complexity}” rating</p>
+                  <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground marker:text-muted-foreground">
+                    {intent.complexitySignals.map((x) => <li key={x}>{x}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Row>
+        )}
+
+        {intent.dependencies && intent.dependencies.length > 0 && (
+          <Row label="Order that matters">
+            <ul className="space-y-1.5">
+              {intent.dependencies.map((d, i) => (
+                <li key={i} className="text-sm"><span className="font-semibold text-foreground">{d.from}</span><span className="text-muted-foreground"> comes before </span><span className="font-semibold text-foreground">{d.to}</span><span className="block text-muted-foreground">{d.why}</span></li>
+              ))}
+            </ul>
+          </Row>
+        )}
+
         <Row label="Audience">
           {intent.audience ? (
             <p className="flex items-start gap-2"><ProvenanceBadge value={intent.audience.provenance} className="mt-0.5" /> {intent.audience.text}</p>
@@ -206,7 +248,7 @@ export function UnderstandStage({
               {intent.contradictions.map((c, i) => (
                 <li key={`c${i}`} className="flex items-start gap-2">
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
-                  <span><strong className="font-semibold">{c.text}</strong>{c.between.length > 0 && <span className="text-muted-foreground"> — “{c.between.join("” vs “")}”</span>}<span className="block text-sm text-muted-foreground">We&rsquo;ll keep this as an open question in the blueprint rather than guess.</span></span>
+                  <span><strong className="font-semibold">{c.text}</strong>{c.kind && c.kind !== "wording" && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{c.kind === "numeric" ? "Numbers" : c.kind === "feasibility" ? "Feasibility" : "Scope"}</span>}{c.between.length > 0 && <span className="text-muted-foreground"> — “{c.between.join("” vs “")}”</span>}<span className="block text-sm text-muted-foreground">We&rsquo;ll keep this as an open question in the blueprint rather than guess.</span></span>
                 </li>
               ))}
               {intent.ambiguities.map((a, i) => (
@@ -237,13 +279,29 @@ export function UnderstandStage({
               <legend className="sr-only">How many questions</legend>
               <span className="text-sm font-semibold text-muted-foreground" aria-hidden>Questions</span>
               <div role="group" aria-label="Question depth" className="inline-flex rounded-full border border-border-strong bg-secondary p-0.5">
-                {DEPTHS.map((d) => (
-                  <button key={d} type="button" aria-pressed={project.depth === d} title={DEPTH_INFO[d].hint} onClick={() => onDepth(d)} className={cn("h-8 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-foreground", project.depth === d && "bg-primary-soft text-foreground ring-1 ring-primary/70")}>
-                    {DEPTH_INFO[d].label}
-                  </button>
-                ))}
+                {DEPTHS.map((d) => {
+                  const f = DEPTH_INFO[d].feature;
+                  const locked = Boolean(f && !can(f)) && project.depth !== d;
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={project.depth === d}
+                      title={DEPTH_INFO[d].hint}
+                      onClick={() => {
+                        if (locked && f) return void toast.info(`${FEATURE_INFO[f].label} is part of Pro`, { description: FEATURE_INFO[f].blurb, action: { label: "See plans", onClick: () => router.push("/app/upgrade") } });
+                        onDepth(d);
+                      }}
+                      className={cn("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-foreground", project.depth === d && "bg-primary-soft text-foreground ring-1 ring-primary/70")}
+                    >
+                      {DEPTH_INFO[d].label}
+                      {locked && f && <ProBadge feature={f} className="h-4 px-1.5" />}
+                    </button>
+                  );
+                })}
               </div>
             </fieldset>
+            {project.depth === "custom" && !hasSession && <CustomDiscoveryDialog value={project.customDiscovery ?? DEFAULT_CUSTOM_DISCOVERY} onSave={onCustom} label="Set up" />}
             <Button variant="ghost" size="sm" onClick={onReanalyze} disabled={busy !== null} className="max-sm:hidden">
               <RefreshCw data-icon="inline-start" /> Analyse again
             </Button>

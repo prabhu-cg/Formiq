@@ -10,6 +10,9 @@ import type {
   Source,
 } from "@/schemas";
 import { SECTION_KEYS } from "@/schemas";
+import { INDUSTRIES } from "@/intent/heuristics";
+import { mergeSeed } from "./seed";
+import type { Priority } from "@/schemas";
 import { newId } from "@/utils/id";
 import { explicitPhrase } from "@/intent/heuristics";
 import { capitalize, deriveProjectName, normalizeForCompare, splitListText, truncate } from "@/utils/text";
@@ -71,13 +74,47 @@ export interface BuildInput {
   description: string;
   intent: IntentAnalysis;
   qa: QaPair[];
+  /** A template or saved blueprint to start from. Its content is added as "inferred" and never overrides what the user said. */
+  seed?: Blueprint;
+}
+
+const MUST = /\b(must|have to|need(?:s)? to|required|essential|critical|non-?negotiable)\b/i;
+const SHOULD = /\b(should|ought to|want(?:s)? (?:it|to)|prefer|ideally|important)\b/i;
+const COULD = /\b(could|nice to have|optional(?:ly)?|if possible|bonus|would be nice)\b/i;
+
+/** Priority the user's own wording implies, or undefined when it doesn't say. */
+export function priorityFromWording(text: string): Priority | undefined {
+  if (COULD.test(text)) return "could";
+  if (MUST.test(text)) return "must";
+  if (SHOULD.test(text)) return "should";
+  return undefined;
+}
+
+const words = (t: string) => new Set(t.toLowerCase().match(/[a-z0-9]{4,}/g) ?? []);
+function overlap(a: string, b: string): number {
+  const x = words(a);
+  const y = words(b);
+  if (!x.size || !y.size) return 0;
+  let hit = 0;
+  for (const w of x) if (y.has(w)) hit++;
+  return hit / Math.min(x.size, y.size);
+}
+
+/** Turn the dependencies found in the description into links between requirement items, when both sides match one. */
+function linkDependencies(bp: Blueprint, intent: IntentAnalysis): void {
+  const pool = [...bp.requirements.functional, ...bp.requirements.nonFunctional, ...bp.execution.tasks];
+  for (const d of intent.dependencies ?? []) {
+    const pre = pool.find((i) => overlap(i.text, d.from) >= 0.6);
+    const dep = pool.find((i) => i !== pre && overlap(i.text, d.to) >= 0.6);
+    if (pre && dep && !dep.dependsOn?.includes(pre.id) && !pre.dependsOn?.includes(dep.id)) dep.dependsOn = [...(dep.dependsOn ?? []), pre.id];
+  }
 }
 
 /**
  * Deterministic blueprint construction. Everything comes from (a) the user's description and
  * intent analysis, (b) the user's answers, or (c) clearly-labelled inferred/assumed defaults.
  */
-export function buildBlueprint({ description, intent, qa }: BuildInput): Blueprint {
+export function buildBlueprint({ description, intent, qa, seed }: BuildInput): Blueprint {
   const answers = new Map<string, QaPair>();
   for (const q of qa) if (!answers.has(q.topic)) answers.set(q.topic, q);
   const given = (topic: string): string | null => {
@@ -94,6 +131,10 @@ export function buildBlueprint({ description, intent, qa }: BuildInput): Bluepri
 
   const bp: Blueprint = {
     version: 1,
+    revision: 1,
+    industry: intent.industry ?? null,
+    extensions: [],
+    dismissedConflicts: [],
     overview: {
       name: deriveProjectName(description),
       objective: fld(objectiveText, srcOf(intent.primaryObjective.provenance)),
@@ -129,7 +170,12 @@ export function buildBlueprint({ description, intent, qa }: BuildInput): Bluepri
   };
 
   /* --- from the intent analysis (explicit statements) --- */
-  for (const r of intent.knownRequirements) addUnique(bp.requirements.functional, r.text, srcOf(r.provenance));
+  for (const r of intent.knownRequirements) {
+    addUnique(bp.requirements.functional, r.text, srcOf(r.provenance));
+    const p = priorityFromWording(r.text);
+    const last = bp.requirements.functional.at(-1);
+    if (p && last && last.text === r.text.trim()) last.priority = p;
+  }
   for (const c of intent.constraints) {
     const exclusion = /\b(don'?t|do not|avoid|without|never|no\s)/i.test(c.text);
     addUnique(exclusion ? bp.requirements.exclusions : bp.requirements.constraints, c.text, srcOf(c.provenance));
@@ -212,6 +258,10 @@ export function buildBlueprint({ description, intent, qa }: BuildInput): Bluepri
   }
   for (const c of intent.contradictions) addUnique(bp.quality.openQuestions, `Resolve: ${c.text}${c.between.length ? ` ("${c.between.join('" vs "')}")` : ""}`, "inferred");
 
+  /* --- domain-specific extension: suggested, labelled inferred, fully editable --- */
+  const industry = intent.industry ? INDUSTRIES.find((i) => i.id === intent.industry) : undefined;
+  if (industry) bp.extensions.push({ id: newId("ext"), title: industry.extension.title, items: industry.extension.items.map((text) => ({ id: newId("bp"), text, source: "inferred" as const })) });
+
   /* --- inferred execution guidance (clearly labelled, deletable) --- */
   for (const a of APPROACH_BY_CATEGORY[primary]) addUnique(bp.execution.approach, a, "inferred");
   if (bp.execution.deliverables.length === 0) addUnique(bp.execution.tasks, "Complete the objective as described.", "inferred");
@@ -219,5 +269,6 @@ export function buildBlueprint({ description, intent, qa }: BuildInput): Bluepri
   if (bp.quality.acceptanceCriteria.length === 0) {
     addUnique(bp.quality.acceptanceCriteria, "Addresses every stated requirement and constraint.", "inferred");
   }
-  return bp;
+  linkDependencies(bp, intent);
+  return seed ? mergeSeed(bp, seed) : bp;
 }

@@ -6,8 +6,9 @@ import {
   TargetFormatSchema,
   TopicSchema,
 } from "./common";
-import { AnswerStatusSchema, QuestionPlanSchema } from "./discovery";
+import { AnswerStatusSchema, CustomDiscoverySchema, QuestionPlanSchema } from "./discovery";
 import { IntentAnalysisSchema } from "./intent";
+import { AiQualityResultSchema } from "./quality";
 
 const Description = z.string().trim().min(LIMITS.descriptionMin).max(LIMITS.descriptionMax);
 
@@ -18,6 +19,7 @@ export const QuestionsRequestSchema = z.object({
   description: Description,
   intent: IntentAnalysisSchema,
   depth: DepthSchema,
+  custom: CustomDiscoverySchema.optional(),
   /** Topics and texts already answered or asked, so none are repeated. */
   alreadyAsked: z
     .array(z.object({ topic: TopicSchema, text: z.string().max(LIMITS.shortText) }))
@@ -58,9 +60,30 @@ export const RefineResponseSchema = z.object({
   notes: z.array(z.string().max(LIMITS.shortText)).max(10).default([]),
 });
 
+/** Request for the AI-assisted quality layer. Layer A (deterministic) never goes through the server. */
+export const QualityRequestSchema = z.object({
+  blueprint: BlueprintSchema,
+  prompt: z.string().min(1).max(LIMITS.promptMax),
+  target: TargetFormatSchema,
+});
+export type QualityRequest = z.infer<typeof QualityRequestSchema>;
+export const QualityResponseSchema = AiQualityResultSchema;
+
+export const UsageInfoSchema = z.object({
+  /** Credits this call cost. 0 when the operation was not metered (e.g. the mock provider). */
+  cost: z.number().min(0),
+  metered: z.boolean(),
+  plan: z.string().max(20),
+  /** Credits left in the current window, or null when unlimited. */
+  remaining: z.number().nullable(),
+  allowance: z.number().nullable(),
+});
+export type UsageInfo = z.infer<typeof UsageInfoSchema>;
+
 export const ApiMetaSchema = z.object({
   provider: z.string(),
   kind: z.enum(["mock", "live"]),
+  usage: UsageInfoSchema.optional(),
 });
 export type ApiMeta = z.infer<typeof ApiMetaSchema>;
 
@@ -68,6 +91,9 @@ export const API_ERROR_CODES = [
   "invalid_request",
   "forbidden",
   "rate_limited",
+  "usage_limit",
+  "plan_required",
+  "abuse_suspected",
   "not_configured",
   "provider_error",
   "provider_timeout",
@@ -79,6 +105,6 @@ export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 export type ApiSuccess<T> = { ok: true; data: T; meta: ApiMeta };
 export type ApiFailure = {
   ok: false;
-  error: { code: ApiErrorCode; message: string; retryAfterSec?: number };
+  error: { code: ApiErrorCode; message: string; retryAfterSec?: number; feature?: string; resetsAt?: string };
 };
 export type ApiResult<T> = ApiSuccess<T> | ApiFailure;

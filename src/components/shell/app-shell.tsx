@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowUpCircle, FolderOpen, HardDrive, Library, LayoutTemplate, PenLine, Settings } from "lucide-react";
+import { ArrowUpCircle, FolderOpen, Gauge, HardDrive, Library, LayoutTemplate, PenLine, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { runMigrations } from "@/storage/projects";
+import { useEntitlements } from "@/entitlements/client";
 import { useProjects } from "@/hooks/use-projects";
 import { cn } from "@/lib/utils";
 import { Wordmark } from "./wordmark";
@@ -35,6 +37,8 @@ function LocalStatus({ compact }: { compact?: boolean }) {
 
 function SideNav() {
   const path = usePathname();
+  const { plan } = useEntitlements();
+  const isFree = plan.id === "free";
   return (
     <aside
       aria-label="Primary"
@@ -71,7 +75,7 @@ function SideNav() {
       <div className="space-y-3 border-t px-2.5 py-3 lg:px-4">
         <Link
           href="/app/upgrade"
-          title="Upgrade to Pro"
+          title={isFree ? "Upgrade to Pro" : "Your plan"}
           aria-current={path === "/app/upgrade" ? "page" : undefined}
           className={cn(
             "flex h-10 items-center gap-3 rounded-full border border-border-strong bg-background px-3 text-sm font-semibold transition-colors hover:bg-secondary max-lg:justify-center",
@@ -79,7 +83,11 @@ function SideNav() {
           )}
         >
           <ArrowUpCircle className="size-[1.0625rem] shrink-0 text-primary-text" aria-hidden />
-          <span className="max-lg:sr-only">Upgrade to Pro</span>
+          <span className="max-lg:sr-only">{isFree ? "Upgrade to Pro" : `${plan.label} plan`}</span>
+        </Link>
+        <Link href="/app/usage" title="Usage" aria-current={path === "/app/usage" ? "page" : undefined} className={cn("flex h-9 items-center gap-3 rounded-full px-3 text-sm font-semibold text-panel-foreground hover:bg-[var(--state-hover)] max-lg:justify-center", path === "/app/usage" && "bg-primary-soft")}>
+          <Gauge className="size-[1.0625rem] shrink-0" aria-hidden />
+          <span className="max-lg:sr-only">Usage</span>
         </Link>
         <LocalStatus compact={false} />
       </div>
@@ -118,6 +126,7 @@ function BottomNav() {
 }
 
 function TopBar() {
+  const { plan } = useEntitlements();
   return (
     <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b bg-panel px-4 md:hidden">
       <Link href="/app" aria-label="Formiq workspace">
@@ -125,13 +134,17 @@ function TopBar() {
       </Link>
       <Link href="/app/upgrade" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong bg-background px-3 text-sm font-semibold">
         <ArrowUpCircle className="size-3.5 text-primary-text" aria-hidden />
-        Upgrade to Pro
+        {plan.id === "free" ? "Upgrade to Pro" : `${plan.label} plan`}
       </Link>
     </header>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    // Rewrites V1.0 projects in the V1.1 shape, once and without changing their dates. Failures leave data untouched.
+    void runMigrations().catch(() => {});
+  }, []);
   return (
     <>
       <a

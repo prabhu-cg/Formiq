@@ -2,25 +2,35 @@
 
 import { Check, ChevronDown, Copy, Download, FileText, Loader2, Pencil, RefreshCw, SpellCheck, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MockNotice, formatDate } from "@/components/common/blocks";
+import { ConfirmDialog, MockNotice, formatDate } from "@/components/common/blocks";
+import { useSettings } from "@/hooks/use-projects";
+import { useEntitlements } from "@/entitlements/client";
+import { FEATURE_INFO } from "@/entitlements/plans";
 import { Segmented } from "@/components/common/segmented";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
-import { TARGET_LABELS, TARGET_NOTES, downloadFile, exportFileName, generatePrompt, toMarkdown, toText } from "@/prompt-generator";
+import { STYLES, STYLE_ORDER, TARGET_LABELS, TARGET_NOTES, addVersion, composeVersion, deleteVersion, downloadFile, duplicateVersion, exportFileName, getProfile, listProfiles, makeRoom, makeVersion, removable, restoreVersion, saveEdit as saveEditVersion, setActiveVersion, toMarkdown, toText, updateVersionMeta } from "@/prompt-generator";
 import { refinePromptWithAi } from "@/prompt-generator/service";
 import { assessQuality } from "@/quality/score";
-import { DETAIL_LEVELS, LIMITS, TARGET_FORMATS, type DetailLevel, type GeneratedPrompt, type Project, type TargetFormat } from "@/schemas";
+import { LIMITS, type AiQualityReport, type DetailLevel, type GeneratedPrompt, type Project, type SectionKey, type TargetFormat, type VariationKind } from "@/schemas";
 import { AiError } from "@/utils/ai-client";
 import { copyText } from "@/utils/clipboard";
-import { newId, nowIso } from "@/utils/id";
 import { cn } from "@/lib/utils";
+import { AiQualityCard } from "./ai-quality-card";
 import { QualityPanel } from "./quality-panel";
+import { VariationsPanel } from "./variations-panel";
+import { VersionsPanel } from "./versions-panel";
 
 type Update = (fn: (p: Project) => Project) => void;
 
-export function PromptStage({ project, update, onGoBlueprint }: { project: Project; update: Update; onGoBlueprint: () => void }) {
+export function PromptStage({ project, update, onGoBlueprint, onCommit }: { project: Project; update: Update; onGoBlueprint: (section?: SectionKey) => void; onCommit: (v: GeneratedPrompt) => void }) {
+  const { can, limit } = useEntitlements();
+  const { settings } = useSettings();
+  const router = useRouter();
+  const [pending, setPending] = useState<GeneratedPrompt | null>(null);
   const bp = project.blueprint!;
   const active = project.prompts.find((p) => p.id === project.activePromptId) ?? project.prompts[0];
   const [view, setView] = useState<"prompt" | "quality">("prompt");
@@ -32,22 +42,21 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
   const [error, setError] = useState<string | null>(null);
 
   const report = useMemo(() => assessQuality(bp, active.text, project.intent), [bp, active.text, project.intent]);
-  const history = project.prompts.filter((p) => p.id !== active.id);
-  const isPlain = !active.edited && !active.aiRefined;
-
-  /** Add a new prompt version. Plain (untouched) generations are replaced; edited or refined ones are kept in history. */
-  function commit(next: GeneratedPrompt, replaceActive: boolean) {
-    update((p) => {
-      const base = replaceActive ? p.prompts.filter((x) => x.id !== active.id) : p.prompts;
-      return { ...p, prompts: [next, ...base].slice(0, 50), activePromptId: next.id, targetFormat: next.target, quality: assessQuality(p.blueprint!, next.text, p.intent), stage: "prompt" };
-    });
+  /** Add through the plan's history limit. If full, ask before deleting anything. */
+  function add(r: ReturnType<typeof addVersion>) {
+    if (r.status === "added") return update(() => r.project);
+    setPending(r.version);
   }
 
   const regenerate = (target: TargetFormat = active.target, detail: DetailLevel = active.detail) => {
     setEditing(false);
     setNotes(null);
-    commit(generatePrompt(bp, target, detail), isPlain);
+    onCommit(composeVersion(bp, project.intent, target, detail, { parent: active }));
   };
+
+  const hidden = new Set(settings.hiddenProfiles ?? []);
+  const profiles = listProfiles().filter((p) => !hidden.has(p.id) || p.id === active.target);
+  const lockedMsg = (f: keyof typeof FEATURE_INFO) => toast.info(`${FEATURE_INFO[f].label} is part of Pro`, { description: FEATURE_INFO[f].blurb, action: { label: "See plans", onClick: () => router.push("/app/upgrade") } });
 
   async function copy() {
     const ok = await copyText(active.text);
@@ -62,7 +71,7 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
     setError(null);
     try {
       const { data, meta } = await refinePromptWithAi(active.text, active.target, bp);
-      commit({ id: newId("pr"), target: active.target, text: data.prompt, detail: active.detail, createdAt: nowIso(), edited: false, aiRefined: true, refinedBy: meta.provider }, false);
+      onCommit(makeVersion({ bp, intent: project.intent, text: data.prompt, target: active.target, style: active.detail, kind: "refined", parent: active, aiRefined: true, refinedBy: meta.provider }));
       setNotes({ lines: data.notes, mock: meta.kind === "mock" });
     } catch (e) {
       setError(e instanceof AiError ? e.userMessage : "Couldn't refine the prompt. Your current prompt is unchanged.");
@@ -72,16 +81,12 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
   }
 
   function saveEdit() {
-    const t = draft.trim();
+    const t = draft.trim().slice(0, LIMITS.promptMax);
     if (!t) return;
     if (t === active.text) return setEditing(false);
-    update((p) => ({
-      ...p,
-      prompts: p.prompts.map((x) => (x.id === active.id ? { ...x, text: t.slice(0, LIMITS.promptMax), edited: true } : x)),
-      quality: assessQuality(p.blueprint!, t, p.intent),
-    }));
+    add(saveEditVersion(project, active.id, t, limit("versionHistory"), bp, project.intent));
     setEditing(false);
-    toast.success("Edit saved");
+    toast.success("Saved as a new version. The previous one is unchanged.");
   }
 
   const exportAs = (kind: "md" | "txt") => {
@@ -108,16 +113,45 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
           {!bp.approved && (
             <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-warn-bg px-3.5 py-2.5 text-sm text-warn">
               <span className="font-semibold">The blueprint has changed since this prompt was written.</span>
-              <button type="button" onClick={onGoBlueprint} className="font-bold underline">Review and approve it again</button>
+              <button type="button" onClick={() => onGoBlueprint()} className="font-bold underline">Review and approve it again</button>
             </p>
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Segmented label="Prompt format" value={active.target} onChange={(t) => t !== active.target && regenerate(t)} options={TARGET_FORMATS.map((t) => ({ value: t, label: t === "general" ? "General" : t === "chatgpt" ? "ChatGPT" : t === "claude" ? "Claude" : "Gemini" }))} />
-            <Segmented label="Level of detail" value={active.detail} onChange={(d) => d !== active.detail && regenerate(active.target, d)} options={DETAIL_LEVELS.map((d) => ({ value: d, label: d[0].toUpperCase() + d.slice(1) }))} />
+            <div className="grid gap-1">
+              <label htmlFor="profile" className="text-sm font-semibold">Written for</label>
+              <select
+                id="profile"
+                value={active.target}
+                onChange={(e) => {
+                  const p = getProfile(e.target.value);
+                  if (p.requires && !can(p.requires)) return void lockedMsg(p.requires);
+                  if (e.target.value !== active.target) regenerate(e.target.value);
+                }}
+                className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
+              >
+                {(["chat", "general", "coding", "builder"] as const).flatMap((g) => {
+                  const list = profiles.filter((p) => (g === "general" ? p.group === "general" : p.group === g));
+                  return list.length ? [<optgroup key={g} label={{ chat: "Chat assistants", general: "Any AI", coding: "Coding assistants", builder: "Website builders" }[g]}>{list.map((p) => <option key={p.id} value={p.id}>{p.label}{p.requires && !can(p.requires) ? " (Pro)" : ""}</option>)}</optgroup>] : [];
+                })}
+              </select>
+            </div>
+            <div className="grid gap-1">
+              <span className="text-sm font-semibold" id="style-l">Style</span>
+              <Segmented
+                label="Style"
+                value={active.detail}
+                onChange={(d) => {
+                  if (d === active.detail) return;
+                  if (d === "comprehensive" && !can("model_advanced")) return void lockedMsg("model_advanced");
+                  regenerate(active.target, d);
+                }}
+                options={STYLE_ORDER.map((d) => ({ value: d, label: STYLES[d].label + (d === "comprehensive" && !can("model_advanced") ? " (Pro)" : "") }))}
+              />
+            </div>
           </div>
           <p className="mt-2 max-w-[var(--measure)] text-xs text-muted-foreground">
-            {TARGET_NOTES[active.target]} This changes layout only. Formiq hasn&rsquo;t tested how any specific model performs with it.
+            {TARGET_NOTES[active.target]} {STYLES[active.detail].hint}. This changes layout only. Formiq hasn&rsquo;t tested how any specific model performs with it.
           </p>
 
           {!editing && (
@@ -172,28 +206,46 @@ export function PromptStage({ project, update, onGoBlueprint }: { project: Proje
             </div>
           )}
 
-          {history.length > 0 && (
-            <section aria-labelledby="hist-h" className="mt-10">
-              <h3 id="hist-h" className="text-base font-bold">Earlier versions ({history.length})</h3>
-              <ul className="ledger mt-1">
-                {history.map((h) => (
-                  <li key={h.id} className="flex items-start gap-3 py-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold">{TARGET_LABELS[h.target]}{h.edited ? " · edited" : ""}{h.aiRefined ? " · AI-refined" : ""}</p>
-                      <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{h.text.replace(/\s+/g, " ")}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground"><time dateTime={h.createdAt}>{formatDate(h.createdAt)}</time></p>
-                    </div>
-                    <Button variant="outline" size="sm" onClick={() => update((p) => ({ ...p, activePromptId: h.id, targetFormat: h.target, quality: assessQuality(p.blueprint!, h.text, p.intent) }))}>Use this</Button>
-                    <Button variant="ghost" size="icon-sm" aria-label="Copy this version" onClick={async () => ((await copyText(h.text)) ? toast.success("Copied") : toast.error("Couldn't copy"))}><Copy /></Button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <VariationsPanel
+            bp={bp}
+            profile={active.target}
+            style={active.detail}
+            onSave={(kind: VariationKind) => {
+              add(addVersion(project, composeVersion(bp, project.intent, active.target, active.detail, { variation: kind, parent: active }), limit("versionHistory")));
+              toast.success("Saved as a new version");
+            }}
+          />
+
+          <VersionsPanel
+            project={project}
+            active={active}
+            onUse={(id) => update((p) => setActiveVersion(p, id))}
+            onRestore={(id) => add(restoreVersion(project, id, limit("versionHistory"), bp, project.intent))}
+            onDuplicate={(id) => add(duplicateVersion(project, id, limit("versionHistory"), bp, project.intent))}
+            onDelete={(id) => update((p) => deleteVersion(p, id))}
+            onMeta={(id, patch) => update((p) => updateVersionMeta(p, id, patch))}
+          />
+
+          <ConfirmDialog
+            open={pending !== null}
+            onOpenChange={(o) => !o && setPending(null)}
+            title="Version history is full"
+            description={removable(project).length > 0 ? `This plan keeps up to ${limit("versionHistory")} versions. To save this one, the oldest version that is not pinned, named or in use will be deleted. Nothing is deleted unless you confirm.` : "Every version is pinned, named or in use. Delete one yourself from the list, or upgrade for a longer history."}
+            confirmLabel={removable(project).length > 0 ? "Delete oldest and save" : "OK"}
+            destructive={removable(project).length > 0}
+            onConfirm={() => {
+              if (!pending || removable(project).length === 0) return;
+              const r = addVersion(makeRoom(project).project, pending, limit("versionHistory"));
+              if (r.status === "added") update(() => r.project);
+            }}
+          />
         </section>
 
         <aside aria-label="Quality assessment" className={cn("min-w-0 lg:border-l lg:pl-10", view !== "quality" && "max-lg:hidden")}>
           <QualityPanel report={report} onGoBlueprint={onGoBlueprint} />
+          <div className="mt-6">
+            <AiQualityCard blueprint={bp} version={active} onSave={(r: AiQualityReport) => update((p) => ({ ...p, aiQuality: r, prompts: p.prompts.map((x) => (x.id === active.id ? { ...x, aiQuality: r } : x)) }))} />
+          </div>
         </aside>
       </div>
     </div>

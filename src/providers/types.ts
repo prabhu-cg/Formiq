@@ -1,4 +1,4 @@
-export type TaskName = "analyze" | "questions" | "blueprint" | "refine";
+export type TaskName = "analyze" | "questions" | "blueprint" | "refine" | "quality";
 
 export interface ProviderRequest {
   task: TaskName;

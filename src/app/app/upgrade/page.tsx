@@ -1,31 +1,7 @@
-import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
-import { PageBody, PageHeader } from "@/components/common/blocks";
-import { LinkButton } from "@/components/common/link-button";
+import { PlansView } from "@/components/workspace/plans-view";
 
-export const metadata: Metadata = { title: "Upgrade to Pro" };
-
-export default function UpgradePage() {
-  return (
-    <PageBody>
-      <PageHeader title="Upgrade to Pro" description="Pro isn't available in this version." />
-      <div className="max-w-[var(--measure)] space-y-5">
-        <p>
-          Formiq V1.0 has no paid plan, no checkout and no account. Everything you see, including unlimited projects, all four prompt formats and every export, works today and is
-          not locked behind anything.
-        </p>
-        <p className="text-muted-foreground">
-          No Pro features or prices have been announced, so there&rsquo;s nothing to buy and nothing here asks for payment details.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <LinkButton href="/app" size="lg">
-            Back to the workspace <ArrowRight data-icon="inline-end" />
-          </LinkButton>
-          <LinkButton href="/app/settings#backup" variant="outline" size="lg">
-            Back up your projects
-          </LinkButton>
-        </div>
-      </div>
-    </PageBody>
-  );
+export const metadata: Metadata = { title: "Plans" };
+export default function Page() {
+  return <PlansView />;
 }

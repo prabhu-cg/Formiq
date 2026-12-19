@@ -22,6 +22,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { NEXT_DIST_DIR: ".next-e2e", AI_PROVIDER: "mock", RATE_LIMIT_PER_MIN: "600", FORMIQ_LOG_USAGE: "false" },
+    env: { NEXT_DIST_DIR: ".next-e2e", AI_PROVIDER: "mock", RATE_LIMIT_PER_MIN: "600", FORMIQ_LOG_USAGE: "false", FORMIQ_ALLOW_PLAN_HEADER: "true", FORMIQ_ABUSE_BURST_MAX: "10000", FORMIQ_ABUSE_REPEAT_MAX: "10000" },
   },
 });

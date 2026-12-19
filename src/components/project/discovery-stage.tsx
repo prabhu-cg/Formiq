@@ -5,14 +5,16 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ProvenanceBadge, ProvenanceLegend, Tally } from "@/components/common/provenance";
 import { Segmented } from "@/components/common/segmented";
 import { DepthSelect } from "@/components/workspace/composer";
+import { CustomDiscoveryDialog } from "@/components/workspace/custom-discovery";
+import { explainQuestion } from "@/discovery/question-bank";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
   answerQuestion, canRequestMore, coverage, currentQuestion, describeAnswer, finish, goBack, goTo,
-  hasEnough, isComplete, progress, sequence, setDepth,
+  hasEnough, isComplete, progress, sequence, setDepth, skippedAsNotWorthIt,
 } from "@/discovery/engine";
 import { cn } from "@/lib/utils";
-import type { Answer, Depth, DiscoverySession, IntentAnalysis, Project, Question } from "@/schemas";
+import { DEFAULT_CUSTOM_DISCOVERY, type Answer, type Depth, type DiscoverySession, type IntentAnalysis, type Project, type Question } from "@/schemas";
 import { nowIso } from "@/utils/id";
 
 type Update = (fn: (p: Project) => Project) => void;
@@ -49,6 +51,8 @@ function QuestionForm({
   const init = splitAnswer(question, existing);
   const [ids, setIds] = useState<string[]>(init.ids);
   const [text, setText] = useState(init.text);
+  const [showWhy, setShowWhy] = useState(false);
+  const why = explainQuestion(question);
   const uid = useId();
   const headRef = useRef<HTMLHeadingElement>(null);
   const editing = Boolean(existing);
@@ -88,9 +92,24 @@ function QuestionForm({
       <h3 id={`${uid}-q`} ref={headRef} tabIndex={-1} className="mt-2 max-w-[var(--measure)] text-xl leading-snug outline-none">
         {question.text}
       </h3>
+      {question.conditionalOn && (
+        <p className="mt-2 inline-flex items-center rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-foreground">Follow-up: {question.conditionalOn.reason}</p>
+      )}
       <p className="mt-2 flex max-w-[var(--measure)] items-start gap-2 text-sm text-muted-foreground">
         <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden /> Why I&rsquo;m asking: {question.why}
       </p>
+      <button type="button" aria-expanded={showWhy} aria-controls={`${uid}-why`} onClick={() => setShowWhy((v) => !v)} className="mt-1.5 text-sm font-semibold text-primary-text underline underline-offset-4">
+        {showWhy ? "Hide the explanation" : "Why does this matter?"}
+      </button>
+      {showWhy && (
+        <dl id={`${uid}-why`} className="mt-2 max-w-[var(--measure)] space-y-2 rounded-xl border bg-surface p-3.5 text-sm">
+          <div><dt className="font-semibold text-foreground">How important it is</dt><dd className="text-muted-foreground">{why.importance}</dd></div>
+          <div><dt className="font-semibold text-foreground">What it changes in your prompt</dt><dd className="text-muted-foreground">{why.effect}</dd></div>
+          <div><dt className="font-semibold text-foreground">If you skip it</dt><dd className="text-muted-foreground">{why.ifSkipped}</dd></div>
+          <div><dt className="font-semibold text-foreground">If you don&rsquo;t know</dt><dd className="text-muted-foreground">{why.ifUnknown}</dd></div>
+          {why.followUp && <div><dt className="font-semibold text-foreground">Why it&rsquo;s being asked now</dt><dd className="text-muted-foreground">{why.followUp}</dd></div>}
+        </dl>
+      )}
 
       {question.options.length > 0 && (
         <fieldset className="mt-5">
@@ -277,7 +296,7 @@ export function DiscoveryStage({
   const apply = (fn: (s: DiscoverySession) => DiscoverySession) => update((p) => (p.discovery ? { ...p, discovery: fn(p.discovery) } : p));
   const submit = (status: "answered" | "skipped" | "unknown", value = "", optionIds: string[] = []) => {
     if (!q) return;
-    apply((s) => answerQuestion(s, q.id, { status, value, optionIds }, nowIso()));
+    apply((s) => answerQuestion(s, q.id, { status, value, optionIds }, nowIso(), intent));
   };
 
   return (
@@ -293,7 +312,10 @@ export function DiscoveryStage({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-muted-foreground max-sm:sr-only">Questions</span>
-          <DepthSelect size="sm" value={project.depth} onChange={(d: Depth) => update((p) => ({ ...p, depth: d, discovery: p.discovery ? setDepth(p.discovery, d, nowIso()) : p.discovery }))} />
+          <DepthSelect size="sm" value={project.depth} onChange={(d: Depth) => update((p) => ({ ...p, depth: d, discovery: p.discovery ? setDepth(p.discovery, d, nowIso(), d === "custom" ? (p.customDiscovery ?? p.discovery.custom ?? DEFAULT_CUSTOM_DISCOVERY) : undefined) : p.discovery }))} />
+          {project.depth === "custom" && (
+            <CustomDiscoveryDialog value={session.custom ?? project.customDiscovery ?? DEFAULT_CUSTOM_DISCOVERY} onSave={(c) => update((p) => ({ ...p, customDiscovery: c, discovery: p.discovery ? setDepth(p.discovery, "custom", nowIso(), c) : p.discovery }))} label="Settings" />
+          )}
         </div>
       </div>
 
@@ -343,6 +365,11 @@ export function DiscoveryStage({
                   <ArrowLeft data-icon="inline-start" /> Back to my answers
                 </Button>
               </div>
+              {skippedAsNotWorthIt(session, intent) > 0 && (
+                <p className="mt-4 max-w-[var(--measure)] text-sm text-muted-foreground">
+                  I stopped here on purpose: {skippedAsNotWorthIt(session, intent)} more question{skippedAsNotWorthIt(session, intent) === 1 ? "" : "s"} would add very little for this task, so I didn&rsquo;t ask. You can still ask for more.
+                </p>
+              )}
               {noMore && <p role="status" className="mt-3 text-sm text-muted-foreground">No more useful questions came up. Your blueprint is ready to build.</p>}
               {!canRequestMore(session) && <p className="mt-3 text-sm text-muted-foreground">That&rsquo;s the maximum number of extra rounds for one project.</p>}
             </div>

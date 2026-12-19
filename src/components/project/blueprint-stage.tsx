@@ -11,8 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import * as E from "@/blueprint/edit";
 import type { FieldPath, ListPath } from "@/blueprint/edit";
 import { cn } from "@/lib/utils";
-import { CATEGORIES, COMPLEXITIES, DETAIL_LEVELS, SECTION_LABELS, type Blueprint, type Category, type Project, type SectionKey } from "@/schemas";
-import { FieldEditor, ListEditor, type Edit } from "./blueprint-editors";
+import { CATEGORIES, COMPLEXITIES, SECTION_LABELS, type Blueprint, type Category, type Project, type SectionKey } from "@/schemas";
+import { useEntitlements } from "@/entitlements/client";
+import { STYLE_ORDER, STYLES } from "@/prompt-generator/styles";
+import { ProBadge } from "@/components/common/pro";
+import { FieldEditor, ListEditor, type AdvancedItemControls, type Edit } from "./blueprint-editors";
+import { ExtensionsEditor, ReviewTools } from "./blueprint-tools";
 
 const CATEGORY_ITEMS = CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABEL[c] }));
 
@@ -95,6 +99,9 @@ export function BlueprintStage({
   const counts = E.countBySource(bp);
   const issues = E.approvalIssues(bp);
   const hasPrompt = project.prompts.length > 0;
+  const { can } = useEntitlements();
+  const advancedOn = can("blueprint_advanced");
+  const candidates = E.LIST_PATHS.flatMap((p) => E.listOf(bp, p).map((i) => ({ id: i.id, text: i.text })));
 
   const F = (path: FieldPath, label: string, hint?: string, multiline = false, placeholder?: string) => {
     const f = E.getField(bp, path);
@@ -112,6 +119,20 @@ export function BlueprintStage({
       />
     );
   };
+  const advFor = (path: ListPath): AdvancedItemControls | undefined =>
+    E.REQUIREMENT_PATHS.includes(path) || path === "requirements.constraints" || path === "execution.deliverables"
+      ? {
+          enabled: advancedOn,
+          candidates,
+          onPriority: (id, pr) => edit((b) => E.setPriority(b, path, id, pr)),
+          onGroup: (id, g) => edit((b) => E.setGroup(b, path, id, g)),
+          onDeps: (id, deps) => {
+            const res = E.setDependencies(bp, path, id, deps);
+            if (res.rejected.length === 0) edit((b) => E.setDependencies(b, path, id, deps).bp);
+            return res.rejected;
+          },
+        }
+      : undefined;
   const L = (path: ListPath, label: string, items: Blueprint["requirements"]["functional"], placeholder: string, hint?: string, resolve = false) => (
     <ListEditor
       key={path}
@@ -125,6 +146,7 @@ export function BlueprintStage({
       onMove={(id, d) => edit((b) => E.moveItem(b, path, id, d))}
       onSource={(id, s) => edit((b) => E.setItemSource(b, path, id, s))}
       onResolve={resolve ? (id, a) => edit((b) => E.resolveOpenQuestion(b, id, a)) : undefined}
+      advanced={advFor(path)}
     />
   );
 
@@ -208,7 +230,8 @@ export function BlueprintStage({
           {F("output.structure", "Length and structure", undefined, true)}
           <div className="grid gap-x-6 gap-y-1 py-3.5 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
             <span className="text-sm font-semibold">Level of detail</span>
-            <Segmented label="Level of detail" value={bp.output.detailLevel} onChange={(v) => edit((b) => E.setDetailLevel(b, v))} options={DETAIL_LEVELS.map((d) => ({ value: d, label: d[0].toUpperCase() + d.slice(1) }))} />
+            <Segmented label="Level of detail" value={bp.output.detailLevel} onChange={(v) => edit((b) => E.setDetailLevel(b, v))} options={STYLE_ORDER.map((d) => ({ value: d, label: STYLES[d].label }))} />
+            {bp.output.detailLevel === "comprehensive" && !can("model_advanced") && <p className="text-sm text-muted-foreground sm:col-start-2"><ProBadge feature="model_advanced" className="mr-1.5" />Comprehensive output is a Pro style, so prompts use Detailed on this plan.</p>}
           </div>
         </>
       ),
@@ -255,6 +278,7 @@ export function BlueprintStage({
         </nav>
 
         <div className="min-w-0 space-y-4">
+          <ReviewTools project={project} edit={edit} />
           {bp.sectionOrder.map((k, i) => (
             <SectionShell
               key={k}
@@ -272,6 +296,7 @@ export function BlueprintStage({
               {bodies[k].node}
             </SectionShell>
           ))}
+          <ExtensionsEditor bp={bp} edit={edit} ListEditor={ListEditor} />
         </div>
       </div>
 

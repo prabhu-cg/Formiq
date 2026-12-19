@@ -57,14 +57,14 @@ test.describe("first-time user journey", () => {
     await expect(page.getByRole("heading", { name: "Instruction quality assessment" })).toBeVisible();
     await expect(page.getByText(/does not predict how well any AI model will respond/)).toBeVisible();
     await expect(page.getByText(/Your instructions/).first()).toBeVisible(); // plain-language verdict leads
-    await expect(page.getByRole("heading", { name: "How to improve it" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What to improve first" })).toBeVisible();
     await page.getByText("See how each area scored").click();
     await expect(page.getByText("Clarity").first()).toBeVisible();
 
     // formats
-    await page.getByRole("button", { name: "Claude", exact: true }).click();
+    await page.getByLabel("Written for").selectOption("claude");
     await expect(promptBox).toContainText("<role>");
-    await page.getByRole("button", { name: "ChatGPT" }).click();
+    await page.getByLabel("Written for").selectOption("chatgpt");
     await expect(promptBox).toContainText("## Objective");
 
     // 9. copy
@@ -89,10 +89,11 @@ test.describe("first-time user journey", () => {
     await expect(promptBox).toHaveText("My own hand-edited prompt");
     await expect(page.getByText(/edited by you/)).toBeVisible();
 
-    // regenerate returns to blueprint-derived text and keeps the edit in history
+    // regenerate returns to blueprint-derived text; every earlier version, including the edit, is kept
     await page.getByRole("button", { name: "Regenerate", exact: true }).click();
     await expect(promptBox).toContainText("## Objective");
-    await expect(page.getByRole("heading", { name: /Earlier versions \(1\)/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Versions \(5 of 10\)/ })).toBeVisible();
+    await expect(page.getByText("My own hand-edited prompt").first()).toBeVisible();
 
     // refine with AI (mock provider)
     await page.getByRole("button", { name: "Refine with AI" }).click();

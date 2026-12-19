@@ -66,12 +66,12 @@ test.describe("returning user journey", () => {
 
   test("the library lists every generated prompt and supports copy, search and filter", async ({ page }) => {
     await makePrompt(page);
-    await page.getByRole("button", { name: "Claude", exact: true }).click(); // second version
+    await page.getByLabel("Written for").selectOption("claude"); // second version
     await page.waitForTimeout(700);
     await page.goto("/app/library");
     await expect(page.getByRole("heading", { name: "Prompt Library" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Claude-ready" })).toBeVisible();
-    await page.getByRole("button", { name: "Claude-ready" }).click();
+    await expect(page.getByLabel("Format")).toBeVisible();
+    await page.getByLabel("Format").selectOption("claude");
     await expect(page.getByRole("list", { name: /1 prompts/ })).toBeVisible();
     await page.getByRole("button", { name: "View" }).click();
     await expect(page.getByLabel("Prompt text")).toContainText("<role>");

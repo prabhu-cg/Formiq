@@ -252,6 +252,12 @@ The app sidebar sits on desk; the sticky marketing header sits on white paper. I
 ### Provenance Marker (signature)
 A 20px pill with an icon and a label: You said (check, Success on its wash), Inferred (dashed circle, Info), Assumed (help circle, Warning); Unknown is a muted minus. Always icon plus word, never color alone. Appears on every blueprint line and on the marketing sheet. Mock AI results carry a separate warning-tone chip labelled "Mock AI". A tally ("3 you said · 2 inferred · 1 assumed") and a legend reuse it, and an Open question uses a dashed outlined pill.
 
+### Pro marker and gate (V1.1)
+A small outlined pill with a lock and the word "Pro" (`ProBadge`, 20px tall, `bg-primary-soft`, `border-border-strong`, text in `foreground`). It marks a locked control in place and never replaces it, so the control can still be read and explained. `ProGate` is the full-width version: a dashed-border note saying what the feature is and linking to the Plans page. Locked choices explain themselves in a toast with a "See plans" action instead of failing silently. Pro is never signalled by colour alone and nothing about it is amber, because amber is reserved for the single action on a surface.
+
+### Review tools and panels (V1.1)
+Blueprint review tools (completeness, conflicts, items to review, comparison, templates), the variations comparison and the version list are quiet ledger panels: rounded-2xl card, hairline header with a segmented tab switch, rows separated by `ledger` rules, no nested cards. Severity uses icon plus words ("Fix this", "Worth fixing", "Note") with the existing status colours. Per-item advanced controls (priority, group, depends on) open inline below the item on a `bg-surface` tray, so the list never reflows into a modal. The two quality layers are separated by a rule and each starts with a small uppercase label ("Layer 1 · Rule-based", "Layer 2 · AI-assisted"); their scores are never combined.
+
 ### Wordmark
 The user-supplied Formiq logo: an "F" built from two swooshes (111x128, shown 24px high), inlined from `public/formiq-logo.svg`. The dark swoosh takes the theme foreground so it stays visible in dark mode; the amber swoosh is a fixed brand asset (#D4A615), intentionally not the #e8b923 UI action amber and never reused for UI fills. Beside it, "Formiq" in Newsreader at 20px. Formiq's own mark, not Ordo's.
 

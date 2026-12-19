@@ -9,11 +9,65 @@ import { Segmented } from "@/components/common/segmented";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSettings } from "@/hooks/use-projects";
-import { TARGET_LABELS, downloadFile } from "@/prompt-generator";
-import { TARGET_FORMATS, type Settings, type TargetFormat } from "@/schemas";
+import { downloadFile } from "@/prompt-generator";
+import { listProfiles } from "@/prompt-generator";
+import type { ContextProfile, Settings, TargetFormat } from "@/schemas";
+import { ProBadge, ProGate } from "@/components/common/pro";
+import { Input } from "@/components/ui/input";
+import { useEntitlements } from "@/entitlements/client";
+import { LinkButton } from "@/components/common/link-button";
+import { subscribeStorage } from "@/storage/events";
+import { deleteContext, listContexts, saveContext } from "@/storage/library";
 import { createBackup, importBackup, parseBackup, serializeBackup, type ParsedBackup } from "@/storage/backup";
 import { deleteAllData } from "@/storage/projects";
 import { DepthSelect } from "./composer";
+
+function Contexts() {
+  const { can, limit } = useEntitlements();
+  const [list, setList] = useState<ContextProfile[]>([]);
+  const [d, setD] = useState({ name: "", audience: "", environment: "", tone: "", language: "", constraints: "" });
+  useEffect(() => {
+    const load = () => void listContexts().then(setList).catch(() => setList([]));
+    load();
+    return subscribeStorage(load);
+  }, []);
+  if (!can("context_profiles")) return <ProGate feature="context_profiles" compact>{null}</ProGate>;
+  const max = limit("savedContexts");
+  const f = (k: keyof typeof d, label: string, ph?: string) => (
+    <label className="grid gap-1 text-sm font-semibold">{label}<Input value={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.value })} maxLength={k === "constraints" ? 400 : 120} placeholder={ph} className="font-normal" /></label>
+  );
+  return (
+    <div className="max-w-xl space-y-4">
+      <p className="text-sm text-muted-foreground">A context is an audience, tone and set of constraints you reuse. Apply one from a blueprint&rsquo;s Review tools. It only fills fields you left empty. {list.length} of {max} used.</p>
+      <ul className="ledger rounded-xl border px-3">
+        {list.map((c) => (
+          <li key={c.id} className="flex items-center gap-3 py-2.5 text-sm"><span className="min-w-0 flex-1 font-semibold">{c.name}</span><Button variant="ghost" size="icon-sm" aria-label={`Delete ${c.name}`} onClick={() => void deleteContext(c.id)}><Trash2 /></Button></li>
+        ))}
+        {list.length === 0 && <li className="py-3 text-sm text-muted-foreground">No saved contexts yet.</li>}
+      </ul>
+      <form
+        className="grid gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!d.name.trim()) return;
+          if (list.length >= max) return void toast.error(`This plan keeps ${max} contexts. Delete one first.`);
+          void saveContext({ name: d.name.trim(), audience: d.audience, environment: d.environment, tone: d.tone, language: d.language, notes: "", constraints: d.constraints.split(/[\n;]/).map((x) => x.trim()).filter(Boolean).slice(0, 20) }).then(() => {
+            setD({ name: "", audience: "", environment: "", tone: "", language: "", constraints: "" });
+            toast.success("Context saved");
+          });
+        }}
+      >
+        {f("name", "Name", "e.g. Client emails")}
+        {f("audience", "Audience")}
+        {f("environment", "Where it will be used")}
+        {f("tone", "Tone")}
+        {f("language", "Language")}
+        {f("constraints", "Constraints (separate with semicolons)")}
+        <div><Button type="submit" variant="outline" disabled={!d.name.trim()}>Save context</Button></div>
+      </form>
+    </div>
+  );
+}
 
 function Section({ id, title, description, children }: { id: string; title: string; description?: string; children: React.ReactNode }) {
   return (
@@ -40,7 +94,7 @@ function Row({ label, hint, children, htmlFor }: { label: string; hint?: string;
 }
 
 const useMounted = () => useSyncExternalStore(() => () => {}, () => true, () => false);
-const TARGET_ITEMS = TARGET_FORMATS.map((t) => ({ value: t, label: TARGET_LABELS[t] }));
+const TARGET_ITEMS = listProfiles().map((p) => ({ value: p.id, label: p.label }));
 
 interface Health {
   configured: boolean;
@@ -162,6 +216,7 @@ export function SettingsView() {
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const [wipe, setWipe] = useState(false);
+  const { can, plan } = useEntitlements();
 
   const setThemePref = (t: Settings["theme"]) => {
     setTheme(t);
@@ -186,7 +241,7 @@ export function SettingsView() {
           <Select items={TARGET_ITEMS} value={settings.defaultTarget} onValueChange={(v) => v && void update({ defaultTarget: v as TargetFormat })}>
             <SelectTrigger id="fmt" className="min-w-40" aria-label="Prompt format"><SelectValue /></SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
-              {TARGET_FORMATS.map((t) => <SelectItem key={t} value={t}>{TARGET_LABELS[t]}</SelectItem>)}
+              {listProfiles().map((p) => <SelectItem key={p.id} value={p.id}>{p.label}{p.requires && !can(p.requires) ? " (Pro)" : ""}</SelectItem>)}
             </SelectContent>
           </Select>
         </Row>
@@ -195,6 +250,34 @@ export function SettingsView() {
             <RotateCcw data-icon="inline-start" /> Show again
           </Button>
         </Row>
+      </Section>
+
+      <Section id="profiles" title="Prompt formats" description="Choose which formats appear in the prompt picker. Hiding one never deletes prompts already written for it.">
+        <ul className="max-w-xl space-y-1.5">
+          {listProfiles().map((p) => {
+            const hidden = (settings.hiddenProfiles ?? []).includes(p.id);
+            return (
+              <li key={p.id}>
+                <label className="flex cursor-pointer items-start gap-3 py-1">
+                  <input type="checkbox" className="mt-1 size-4 accent-[var(--primary-text)]" checked={!hidden} disabled={p.id === "general"} onChange={() => void update({ hiddenProfiles: hidden ? (settings.hiddenProfiles ?? []).filter((x) => x !== p.id) : [...(settings.hiddenProfiles ?? []), p.id] })} />
+                  <span className="text-sm"><span className="flex items-center gap-2 font-semibold">{p.label}{p.requires && !can(p.requires) && <ProBadge feature={p.requires} />}</span><span className="text-muted-foreground">{p.description}</span></span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+
+      <Section id="contexts" title="Saved contexts" description="Audience, tone and constraints you reuse across projects.">
+        <Contexts />
+      </Section>
+
+      <Section id="plan" title="Plan and usage">
+        <p className="text-sm">You are on the <strong>{plan.label}</strong> plan.</p>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton href="/app/usage" variant="outline" size="sm">See usage</LinkButton>
+          <LinkButton href="/app/upgrade" variant="outline" size="sm">Compare plans</LinkButton>
+        </div>
       </Section>
 
       <Section id="backup" title="Backup and restore" description="Your projects live only in this browser. Back them up before clearing browser data or switching devices.">

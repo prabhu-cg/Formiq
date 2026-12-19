@@ -2,7 +2,8 @@ import { buildBlueprint } from "@/blueprint/build";
 import { analyzeIntent } from "@/intent/heuristics";
 import { planQuestions } from "@/discovery/question-bank";
 import { refineDeterministic } from "@/prompt-generator/refine";
-import type { BlueprintRequest, QuestionsRequest, RefineRequest, AnalyzeRequest } from "@/schemas";
+import { assessAiHeuristic } from "@/quality/ai";
+import type { BlueprintRequest, QualityRequest, QuestionsRequest, RefineRequest, AnalyzeRequest } from "@/schemas";
 import type { AIProvider, ProviderRequest, ProviderResponse } from "./types";
 
 /**
@@ -30,6 +31,9 @@ export class MockProvider implements AIProvider {
         result = buildBlueprint({ description: i.description, intent: i.intent, qa: i.qa });
         break;
       }
+      case "quality":
+        result = assessAiHeuristic(req.input as QualityRequest);
+        break;
       case "refine":
         result = refineDeterministic(req.input as RefineRequest);
         break;

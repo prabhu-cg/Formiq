@@ -117,7 +117,7 @@ describe("API handler", () => {
     const r = await handleAiRequest(req({ description: SAMPLES.rich }), "analyze");
     const b = await json(r);
     expect(r.status).toBe(200);
-    expect(b.meta).toEqual({ provider: "mock", kind: "mock" });
+    expect(b.meta).toMatchObject({ provider: "mock", kind: "mock" });
     expect(IntentAnalysisSchema.safeParse(b.data).success).toBe(true);
   });
 

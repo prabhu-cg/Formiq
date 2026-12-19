@@ -11,6 +11,9 @@ export interface UsageEvent {
   attempts: number;
   inputTokens: number;
   outputTokens: number;
+  /** Credits charged for this call (0 when not metered). */
+  credits?: number;
+  plan?: string;
 }
 
 type Hook = (e: UsageEvent) => void | Promise<void>;

@@ -17,7 +17,7 @@ for (const theme of ["light", "dark"] as const) {
     });
 
     test("workspace and list pages", async ({ page }) => {
-      for (const path of ["/app", "/app/projects", "/app/library", "/app/templates", "/app/settings", "/app/upgrade"]) {
+      for (const path of ["/app", "/app/projects", "/app/library", "/app/templates", "/app/settings", "/app/upgrade", "/app/usage"]) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         await scan(page, path);

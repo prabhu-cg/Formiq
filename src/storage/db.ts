@@ -1,8 +1,19 @@
 /** Minimal promise wrapper over IndexedDB. No dependencies; all data stays in the user's browser. */
 
 export const DB_NAME = "formiq";
-export const DB_VERSION = 1;
-export const STORES = { projects: "projects", templates: "templates", settings: "settings" } as const;
+export const DB_VERSION = 2;
+export const STORES = {
+  projects: "projects",
+  templates: "templates",
+  settings: "settings",
+  // V1.1
+  blueprintTemplates: "blueprintTemplates",
+  contexts: "contexts",
+  collections: "collections",
+  libraryMeta: "libraryMeta",
+  libraryItems: "libraryItems",
+  usage: "usage",
+} as const;
 export type StoreName = (typeof STORES)[keyof typeof STORES];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -24,6 +35,15 @@ export function openDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORES.templates)) db.createObjectStore(STORES.templates, { keyPath: "id" });
       if (!db.objectStoreNames.contains(STORES.settings)) db.createObjectStore(STORES.settings, { keyPath: "key" });
+      // v2 stores are purely additive: upgrading never touches existing V1.0 records.
+      for (const name of [STORES.blueprintTemplates, STORES.contexts, STORES.collections, STORES.libraryItems]) {
+        if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORES.libraryMeta)) db.createObjectStore(STORES.libraryMeta, { keyPath: "key" });
+      if (!db.objectStoreNames.contains(STORES.usage)) {
+        const u = db.createObjectStore(STORES.usage, { keyPath: "id" });
+        u.createIndex("at", "at");
+      }
     };
     req.onsuccess = () => {
       const db = req.result;

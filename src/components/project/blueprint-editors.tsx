@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, ChevronDown, Pencil, Plus, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Link2, Pencil, Plus, SlidersHorizontal, X } from "lucide-react";
 import { useId, useState } from "react";
 import { MARKS, ProvenanceBadge, toMark } from "@/components/common/provenance";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { FieldPath, ListPath } from "@/blueprint/edit";
 import { cn } from "@/lib/utils";
-import type { Blueprint, BlueprintItem, Source } from "@/schemas";
+import { toast } from "sonner";
+import { Segmented } from "@/components/common/segmented";
+import { PRIORITY_LABEL } from "@/blueprint/edit";
+import type { Blueprint, BlueprintItem, Priority, Source } from "@/schemas";
 
 export type Edit = (fn: (bp: Blueprint) => Blueprint) => void;
 
@@ -108,6 +111,75 @@ export function FieldEditor({
   );
 }
 
+export interface AdvancedItemControls {
+  /** False on plans without the feature: the controls show a Pro marker instead. */
+  enabled: boolean;
+  /** Other items an item may depend on (excluding itself). */
+  candidates: { id: string; text: string }[];
+  onPriority: (id: string, p: Priority | null) => void;
+  onGroup: (id: string, group: string) => void;
+  /** Returns the ids that were refused (loops). */
+  onDeps: (id: string, deps: string[]) => string[];
+}
+
+const PRIORITY_OPTIONS: { value: Priority | "none"; label: string }[] = [
+  { value: "none", label: "Not set" },
+  { value: "must", label: PRIORITY_LABEL.must },
+  { value: "should", label: PRIORITY_LABEL.should },
+  { value: "could", label: PRIORITY_LABEL.could },
+];
+
+function ItemDetails({ item, adv }: { item: BlueprintItem; adv: AdvancedItemControls }) {
+  const [group, setGroup] = useState(item.group ?? "");
+  const deps = item.dependsOn ?? [];
+  const others = adv.candidates.filter((c) => c.id !== item.id);
+  return (
+    <div className="mt-1 mb-2 ml-1 space-y-3 rounded-xl border bg-surface p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="font-semibold text-foreground" id={`pr-${item.id}`}>Priority</span>
+        <Segmented label={`Priority of ${item.text}`} value={(item.priority ?? "none") as Priority | "none"} onChange={(v) => adv.onPriority(item.id, v === "none" ? null : v)} options={PRIORITY_OPTIONS} />
+      </div>
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          adv.onGroup(item.id, group);
+        }}
+      >
+        <label htmlFor={`g-${item.id}`} className="font-semibold text-foreground">Group</label>
+        <Input id={`g-${item.id}`} value={group} onChange={(e) => setGroup(e.target.value)} onBlur={() => group !== (item.group ?? "") && adv.onGroup(item.id, group)} maxLength={60} placeholder="e.g. Onboarding" className="h-8 w-48" />
+      </form>
+      <fieldset>
+        <legend className="font-semibold text-foreground">Depends on</legend>
+        <p className="text-muted-foreground">Things that must be true or done first. Loops are refused.</p>
+        {others.length === 0 ? (
+          <p className="mt-1 text-muted-foreground italic">No other items to link to yet.</p>
+        ) : (
+          <ul className="mt-1.5 max-h-40 overflow-y-auto pr-1">
+            {others.map((o) => (
+              <li key={o.id}>
+                <label className="flex cursor-pointer items-start gap-2 py-1">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 size-4 accent-[var(--primary-text)]"
+                    checked={deps.includes(o.id)}
+                    onChange={() => {
+                      const next = deps.includes(o.id) ? deps.filter((d) => d !== o.id) : [...deps, o.id];
+                      const refused = adv.onDeps(item.id, next);
+                      if (refused.length) toast.error("That would create a loop, so the link was not added.");
+                    }}
+                  />
+                  <span className="min-w-0 break-words">{o.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
+    </div>
+  );
+}
+
 export function ListEditor({
   label,
   hint,
@@ -120,6 +192,8 @@ export function ListEditor({
   onMove,
   onSource,
   onResolve,
+  advanced,
+  reorder = true,
 }: {
   label: string;
   hint?: string;
@@ -132,12 +206,15 @@ export function ListEditor({
   onMove: (id: string, dir: -1 | 1) => void;
   onSource: (id: string, s: Source) => void;
   onResolve?: (id: string, answer: string) => void;
+  advanced?: AdvancedItemControls;
+  reorder?: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [resolveId, setResolveId] = useState<string | null>(null);
   const [resolveText, setResolveText] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const uid = useId();
 
   return (
@@ -188,18 +265,37 @@ export function ListEditor({
                 ) : (
                   <div className="flex items-start gap-2 px-1">
                     <SourceMenu value={it.source} onChange={(s) => onSource(it.id, s)} subject={it.text} />
-                    <p className="min-w-0 flex-1 break-words">{it.text}</p>
+                    <p className="min-w-0 flex-1 break-words">
+                      {it.priority && <span className="mr-2 inline-flex h-5 items-center rounded-full border border-border-strong bg-background px-2 align-middle text-xs font-semibold text-foreground">{PRIORITY_LABEL[it.priority]}</span>}
+                      {it.group && <span className="mr-2 inline-flex h-5 items-center rounded-full bg-secondary px-2 align-middle text-xs font-semibold text-foreground">{it.group}</span>}
+                      {it.text}
+                      {it.dependsOn && it.dependsOn.length > 0 && (
+                        <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs text-muted-foreground"><Link2 className="size-3" aria-hidden />after {it.dependsOn.length}</span>
+                      )}
+                    </p>
                     <div className="flex shrink-0 items-center">
+                      {advanced && (
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={`Priority and links for: ${it.text}`}
+                          aria-expanded={open === it.id}
+                          onClick={() => (advanced.enabled ? setOpen(open === it.id ? null : it.id) : toast.info("Priorities, groups and dependencies are part of Pro", { description: "See what Pro includes on the Upgrade page." }))}
+                        >
+                          <SlidersHorizontal />
+                        </Button>
+                      )}
                       {onResolve && (
                         <Button variant="outline" size="xs" className="mr-1" onClick={() => (setResolveId(it.id), setResolveText(""))}>Answer</Button>
                       )}
-                      <Button variant="ghost" size="icon-xs" aria-label={`Move up: ${it.text}`} disabled={i === 0} onClick={() => onMove(it.id, -1)}><ArrowUp /></Button>
-                      <Button variant="ghost" size="icon-xs" aria-label={`Move down: ${it.text}`} disabled={i === items.length - 1} onClick={() => onMove(it.id, 1)}><ArrowDown /></Button>
+                      {reorder && <Button variant="ghost" size="icon-xs" aria-label={`Move up: ${it.text}`} disabled={i === 0} onClick={() => onMove(it.id, -1)}><ArrowUp /></Button>}
+                      {reorder && <Button variant="ghost" size="icon-xs" aria-label={`Move down: ${it.text}`} disabled={i === items.length - 1} onClick={() => onMove(it.id, 1)}><ArrowDown /></Button>}
                       <Button variant="ghost" size="icon-xs" aria-label={`Edit: ${it.text}`} onClick={() => (setEditId(it.id), setEditText(it.text))}><Pencil /></Button>
                       <Button variant="ghost" size="icon-xs" aria-label={`Remove: ${it.text}`} onClick={() => onRemove(it.id)}><X /></Button>
                     </div>
                   </div>
                 )}
+                {advanced && advanced.enabled && open === it.id && <ItemDetails item={it} adv={advanced} />}
               </li>
             ))}
           </ul>

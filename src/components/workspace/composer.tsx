@@ -8,41 +8,77 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSettings } from "@/hooks/use-projects";
-import { LIMITS, type Depth } from "@/schemas";
+import { DEFAULT_CUSTOM_DISCOVERY, LIMITS, type CustomDiscovery, type Depth } from "@/schemas";
+import { ProBadge } from "@/components/common/pro";
+import { useEntitlements } from "@/entitlements/client";
+import { FEATURE_INFO, type Feature } from "@/entitlements/plans";
+import { CustomDiscoveryDialog } from "./custom-discovery";
 import { createProject } from "@/storage/projects";
 import { isStorageAvailable } from "@/storage/db";
 import { sanitizeInput } from "@/utils/text";
 import { detectInjection } from "@/utils/security";
 import { cn } from "@/lib/utils";
 
-export const DEPTH_INFO: Record<Depth, { label: string; hint: string }> = {
+export const DEPTH_INFO: Record<Depth, { label: string; hint: string; feature?: Feature }> = {
   quick: { label: "Quick", hint: "Only the essential questions" },
   balanced: { label: "Balanced", hint: "Recommended" },
-  thorough: { label: "Thorough", hint: "Dig into edge cases and assumptions" },
+  thorough: { label: "Thorough", hint: "Dig into edge cases and assumptions", feature: "discovery_thorough" },
+  custom: { label: "Custom", hint: "Choose topics, count and importance", feature: "discovery_custom" },
 };
-const DEPTH_ITEMS = (Object.keys(DEPTH_INFO) as Depth[]).map((d) => ({ value: d, label: DEPTH_INFO[d].label }));
+const DEPTH_ORDER: Depth[] = ["quick", "balanced", "thorough", "custom"];
+const DEPTH_ITEMS = DEPTH_ORDER.map((d) => ({ value: d, label: DEPTH_INFO[d].label }));
+
+/** The depth to actually use: a locked depth falls back to Balanced instead of failing. */
+export function allowedDepth(d: Depth, can: (f: Feature) => boolean): Depth {
+  const f = DEPTH_INFO[d].feature;
+  return f && !can(f) ? "balanced" : d;
+}
 
 export function DepthSelect({ value, onChange, id, size = "default" }: { value: Depth; onChange: (d: Depth) => void; id?: string; size?: "sm" | "default" }) {
+  const { can } = useEntitlements();
+  const router = useRouter();
   return (
-    <Select items={DEPTH_ITEMS} value={value} onValueChange={(v) => v && onChange(v as Depth)}>
+    <Select
+      items={DEPTH_ITEMS}
+      value={value}
+      onValueChange={(v) => {
+        if (!v) return;
+        const d = v as Depth;
+        const f = DEPTH_INFO[d].feature;
+        if (f && !can(f) && d !== value) {
+          toast.info(`${FEATURE_INFO[f].label} is part of Pro`, { description: FEATURE_INFO[f].blurb, action: { label: "See plans", onClick: () => router.push("/app/upgrade") } });
+          return;
+        }
+        onChange(d);
+      }}
+    >
       <SelectTrigger id={id} size={size} className="min-w-32" aria-label="Question depth">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className="min-w-56">
-        {(Object.keys(DEPTH_INFO) as Depth[]).map((d) => (
-          <SelectItem key={d} value={d}>
-            <span className="flex flex-col">
-              <span className="font-semibold">{DEPTH_INFO[d].label}</span>
-              <span className="text-xs text-muted-foreground">{DEPTH_INFO[d].hint}</span>
-            </span>
-          </SelectItem>
-        ))}
+      <SelectContent alignItemWithTrigger={false} className="min-w-60">
+        {DEPTH_ORDER.map((d) => {
+          const f = DEPTH_INFO[d].feature;
+          const locked = Boolean(f && !can(f));
+          return (
+            <SelectItem key={d} value={d}>
+              <span className="flex flex-col">
+                <span className="flex items-center gap-1.5 font-semibold">
+                  {DEPTH_INFO[d].label}
+                  {locked && <ProBadge feature={f!} />}
+                </span>
+                <span className="text-xs text-muted-foreground">{DEPTH_INFO[d].hint}</span>
+              </span>
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );
 }
 
-export function IdeaComposer({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function IdeaComposer({ value, onChange, templateId }: { value: string; onChange: (v: string) => void; templateId?: string }) {
+  const { can } = useEntitlements();
+  const [custom, setCustom] = useState<CustomDiscovery>(DEFAULT_CUSTOM_DISCOVERY);
   const router = useRouter();
   const { settings, ready } = useSettings();
   const [depthChoice, setDepthChoice] = useState<Depth | null>(null);
@@ -53,7 +89,7 @@ export function IdeaComposer({ value, onChange }: { value: string; onChange: (v:
   const hintId = `${uid}-hint`;
   const errId = `${uid}-err`;
 
-  const depth: Depth = depthChoice ?? (ready ? settings.defaultDepth : "balanced");
+  const depth: Depth = allowedDepth(depthChoice ?? (ready ? settings.defaultDepth : "balanced"), can);
 
   const len = value.length;
   const over = len > LIMITS.descriptionMax;
@@ -78,7 +114,7 @@ export function IdeaComposer({ value, onChange }: { value: string; onChange: (v:
     setError(null);
     setBusy(true);
     try {
-      const p = await createProject({ description: text, depth, targetFormat: settings.defaultTarget });
+      const p = await createProject({ description: text, depth, targetFormat: settings.defaultTarget, ...(depth === "custom" ? { customDiscovery: custom } : {}), ...(templateId ? { templateId } : {}) });
       router.push(`/app/project/${p.id}`);
     } catch (e) {
       setBusy(false);
@@ -169,10 +205,8 @@ export function IdeaComposer({ value, onChange }: { value: string; onChange: (v:
             <span className="hidden text-xs font-semibold text-muted-foreground sm:inline" aria-hidden>
               Questions
             </span>
-            <DepthSelect
-              value={depth}
-              onChange={setDepthChoice}
-            />
+            <DepthSelect value={depth} onChange={setDepthChoice} />
+            {depth === "custom" && <CustomDiscoveryDialog value={custom} onSave={setCustom} label="Set up" />}
           </div>
           <Button type="submit" size="lg" disabled={busy} className="h-9 px-4 text-sm font-bold">
             {busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}

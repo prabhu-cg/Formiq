@@ -30,8 +30,11 @@ test.describe("empty states", () => {
 
   test("upgrade page is honest and has working links", async ({ page }) => {
     await page.goto("/app/upgrade");
-    await expect(page.getByRole("heading", { name: "Upgrade to Pro" })).toBeVisible();
-    await expect(page.getByText(/no paid plan, no checkout and no account/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Plans" })).toBeVisible();
+    await expect(page.getByText(/You are on the Free plan/)).toBeVisible();
+    await expect(page.getByText(/Paid checkout is not switched on yet/i)).toBeVisible();
+    await expect(page.getByText(/payment details/i).first()).toBeVisible();
+    await expect(page.getByRole("table", { name: /Comparison of plans/ })).toBeVisible();
     await page.getByRole("link", { name: /Back to the workspace/ }).click();
     await expect(page).toHaveURL(/\/app$/);
   });

@@ -3,7 +3,10 @@
 import { ArrowRight, FolderOpen, Lightbulb, Lock, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { findTemplate } from "@/blueprint/template-lookup";
+import { useEntitlements } from "@/entitlements/client";
+import { toast } from "sonner";
 import { EmptyState } from "@/components/common/blocks";
 import { Button } from "@/components/ui/button";
 import { useProjects, useSettings } from "@/hooks/use-projects";
@@ -79,6 +82,21 @@ export function Workspace() {
   const params = useSearchParams();
   const [idea, setIdea] = useState(() => (params.get("idea") ?? "").slice(0, 4000));
   const [category, setCategory] = useState<string>("all");
+  const { can, loading } = useEntitlements();
+  const [tpl, setTpl] = useState<{ id: string; title: string } | null>(null);
+  const tplParam = params.get("template");
+  useEffect(() => {
+    if (!tplParam || loading || !/^[A-Za-z0-9_-]{1,80}$/.test(tplParam)) return;
+    let live = true;
+    void findTemplate(tplParam).then((t) => {
+      if (!live || !t) return;
+      if (t.premium && !can("templates_premium")) return void toast.info("That template is part of Pro, so it wasn't applied.");
+      setTpl({ id: t.id, title: t.title });
+    });
+    return () => {
+      live = false;
+    };
+  }, [tplParam, loading, can]);
   const examples = category === "all" ? DEFAULT_EXAMPLES : EXAMPLES.filter((e) => e.category === category);
 
   return (
@@ -90,7 +108,13 @@ export function Workspace() {
             Think clearly. Instruct intelligently. Describe your idea and Formiq will ask only what&rsquo;s needed to turn it into a precise AI prompt.
           </p>
         </header>
-        <IdeaComposer value={idea} onChange={setIdea} />
+        {tpl && (
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold" role="status">
+            Starting from the “{tpl.title}” template
+            <button type="button" aria-label="Don't use the template" onClick={() => setTpl(null)} className="grid size-5 place-items-center rounded-full hover:bg-[var(--state-hover)]"><X className="size-3" /></button>
+          </p>
+        )}
+        <IdeaComposer value={idea} onChange={setIdea} templateId={tpl?.id} />
 
         <section aria-labelledby="examples-h" className="mt-9">
           <h2 id="examples-h" className="flex items-center gap-2 text-base font-bold">

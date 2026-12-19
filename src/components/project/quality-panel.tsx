@@ -3,7 +3,7 @@
 import { AlertTriangle, Check, Info, OctagonAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DIMENSION_META, QUALITY_DISCLAIMER, RULES_VERSION } from "@/quality/score";
-import type { QualityReport, QualityWarning } from "@/schemas";
+import { SECTION_LABELS, type QualityReport, type QualityWarning, type SectionKey } from "@/schemas";
 import { cn } from "@/lib/utils";
 
 const BAND: Record<QualityReport["band"], { label: string; cls: string }> = {
@@ -26,11 +26,12 @@ const VERDICT: Record<QualityReport["band"], string> = {
   weak: "Your instructions leave a lot open. Adding a few details will help a lot.",
 };
 
-export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport; onGoBlueprint: () => void }) {
+export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport; onGoBlueprint: (section?: SectionKey) => void }) {
   const band = BAND[report.band];
   return (
     <div className="space-y-6">
       <div>
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Layer 1 · Rule-based</p>
         <h3 className="text-base font-bold">Instruction quality assessment</h3>
         <div className="mt-3 flex items-end gap-3">
           <p className="tabular text-3xl leading-none font-extrabold" aria-label={`Score ${report.overall} out of 100`}>
@@ -43,13 +44,33 @@ export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport;
         <p className="mt-2 text-sm text-muted-foreground">{QUALITY_DISCLAIMER}</p>
       </div>
 
-      {report.suggestions.length > 0 && (
+      {report.recommendations && report.recommendations.length > 0 ? (
+        <section aria-labelledby="q-rec">
+          <h4 id="q-rec" className="text-sm font-bold">What to improve first</h4>
+          <ol className="mt-2 space-y-2.5">
+            {report.recommendations.slice(0, 6).map((m, i) => (
+              <li key={i} className="flex items-start gap-2.5 text-sm">
+                <span className={cn("mt-0.5 inline-flex h-5 shrink-0 items-center rounded-full px-2 text-xs font-bold", m.priority === "high" ? "bg-destructive/10 text-destructive" : m.priority === "medium" ? "bg-warn-bg text-warn" : "bg-muted text-muted-foreground")}>{m.priority === "high" ? "High" : m.priority === "medium" ? "Medium" : "Low"}</span>
+                <span className="min-w-0 flex-1">
+                  {m.text}
+                  {m.section && (
+                    <button type="button" onClick={() => onGoBlueprint(m.section as SectionKey)} className="ml-2 font-semibold text-primary-text underline underline-offset-4">
+                      Open {SECTION_LABELS[m.section as SectionKey]}
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => onGoBlueprint()}>Improve it in the blueprint</Button>
+        </section>
+      ) : report.suggestions.length > 0 && (
         <section aria-labelledby="q-sug">
           <h4 id="q-sug" className="text-sm font-bold">How to improve it</h4>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm marker:text-muted-foreground">
             {report.suggestions.slice(0, 4).map((m) => <li key={m}>{m}</li>)}
           </ul>
-          <Button variant="outline" size="sm" className="mt-3" onClick={onGoBlueprint}>Improve it in the blueprint</Button>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => onGoBlueprint()}>Improve it in the blueprint</Button>
         </section>
       )}
 
@@ -86,14 +107,14 @@ export function QualityPanel({ report, onGoBlueprint }: { report: QualityReport;
       <details className="group rounded-2xl border bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-bold [&::-webkit-details-marker]:hidden">
           See how each area scored
-          <span className="text-xs font-semibold text-muted-foreground group-open:hidden">8 areas</span>
+          <span className="text-xs font-semibold text-muted-foreground group-open:hidden">{report.dimensions.length} areas</span>
         </summary>
         <ul className="ledger border-t px-3.5">
           {report.dimensions.map((d) => (
             <li key={d.key}>
               <details className="group/d py-2.5">
                 <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 flex-1 text-sm font-semibold">{d.label}</span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold">{d.label}{d.severity && d.severity !== "info" && <span className={cn("ml-2 text-xs font-semibold", d.severity === "critical" ? "text-destructive" : "text-warn")}>{d.severity === "critical" ? "Fix this" : "Worth fixing"}</span>}</span>
                   <span className="relative h-1.5 w-14 overflow-hidden rounded-full bg-border" aria-hidden>
                     <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: `${d.score}%` }} />
                   </span>

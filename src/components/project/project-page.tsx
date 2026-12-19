@@ -16,11 +16,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import * as E from "@/blueprint/edit";
 import { generateBlueprint } from "@/blueprint/service";
 import { addMoreQuestions, createSession, finish, isComplete, setDepth, toQaPairs } from "@/discovery/engine";
+import { useEntitlements } from "@/entitlements/client";
+import { mergeSeed } from "@/blueprint/seed";
+import { templateSeed } from "@/blueprint/template-lookup";
+import { addVersion, composeVersion, getProfile, isKnownProfile, makeRoom, removable } from "@/prompt-generator";
+import { STYLES } from "@/prompt-generator/styles";
+import { DEFAULT_CUSTOM_DISCOVERY, type CustomDiscovery, type GeneratedPrompt } from "@/schemas";
+import { newId } from "@/utils/id";
+import { allowedDepth } from "@/components/workspace/composer";
 import { fetchInitialQuestions, fetchMoreQuestions } from "@/discovery/service";
 import { useProject } from "@/hooks/use-project";
 import { analyzeDescription } from "@/intent/service";
-import { generatePrompt } from "@/prompt-generator";
-import { assessQuality } from "@/quality/score";
 import { LIMITS, type Depth, type IntentAnalysis, type Project, type SectionKey, type Stage } from "@/schemas";
 import { duplicateProject, deleteProject } from "@/storage/projects";
 import { saveTemplate } from "@/storage/settings";
@@ -80,6 +86,8 @@ export function ProjectPage({ id }: { id: string }) {
   const [deleting, setDeleting] = useState(false);
   const [rebuildAsk, setRebuildAsk] = useState(false);
   const analyzeStarted = useRef(false);
+  const { can, limit } = useEntitlements();
+  const [full, setFull] = useState<{ version: GeneratedPrompt } | null>(null);
 
   const project = load.status === "ready" ? load.project : null;
 
@@ -155,7 +163,10 @@ export function ProjectPage({ id }: { id: string }) {
     try {
       const session = sessionOverride ?? p.discovery;
       const { data, meta } = await generateBlueprint(p.originalDescription, p.intent, session ? toQaPairs(session) : []);
-      update((cur) => ({ ...cur, blueprint: data, blueprintProvider: { provider: meta.provider, kind: meta.kind }, stage: "blueprint" }));
+      // Template content is added as "inferred" and never overrides what the user said.
+      const { seed } = await templateSeed(p.templateId);
+      const bp = seed ? mergeSeed(data, seed) : data;
+      update((cur) => ({ ...cur, blueprint: bp, blueprintProvider: { provider: meta.provider, kind: meta.kind }, stage: "blueprint" }));
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(msg(e, "Couldn't build the blueprint. Your answers are saved. Please try again."));
@@ -168,14 +179,24 @@ export function ProjectPage({ id }: { id: string }) {
     const p = project!;
     const intent = p.intent as IntentAnalysis;
     if (p.discovery) {
-      update((cur) => ({ ...cur, stage: "discovery", discovery: cur.discovery ? setDepth(cur.discovery, cur.depth, nowIso()) : cur.discovery }));
+      // Resuming keeps whatever depth the session was started with, even one a plan no longer includes.
+      update((cur) => ({ ...cur, stage: "discovery", discovery: cur.discovery ? setDepth(cur.discovery, cur.depth, nowIso(), cur.customDiscovery) : cur.discovery }));
       return;
     }
+    const depth = allowedDepth(p.depth, can);
+    if (depth !== p.depth) {
+      toast.info("That discovery depth is part of Pro, so Balanced is being used instead.");
+      update((cur) => ({ ...cur, depth }));
+    }
+    const custom: CustomDiscovery | undefined = depth === "custom" ? (p.customDiscovery ?? DEFAULT_CUSTOM_DISCOVERY) : undefined;
     setBusy("questions");
     setError(null);
     try {
-      const { data } = await fetchInitialQuestions(p.originalDescription, intent, p.depth);
-      let session = createSession(p.depth, data.questions, nowIso());
+      const { data } = await fetchInitialQuestions(p.originalDescription, intent, depth, undefined, custom);
+      const { focus } = await templateSeed(p.templateId);
+      // A template tells discovery which topics matter most for this kind of project; it never skips discovery.
+      const pool = focus.length ? data.questions.map((q) => (focus.includes(q.topic) ? { ...q, impact: Math.min(10, q.impact + 1), relevance: 1 } : q)) : data.questions;
+      let session = createSession(depth, pool, nowIso(), custom);
       if (isComplete(session, intent)) {
         session = finish(session, nowIso());
         update((cur) => ({ ...cur, discovery: session }));
@@ -199,7 +220,8 @@ export function ProjectPage({ id }: { id: string }) {
     setError(null);
     let added = 0;
     try {
-      const { data } = await fetchMoreQuestions(p.originalDescription, p.intent, p.discovery);
+      const reqDepth = p.discovery.depth === "custom" && can("discovery_custom") ? "custom" : can("discovery_thorough") ? "thorough" : "balanced";
+      const { data } = await fetchMoreQuestions(p.originalDescription, p.intent, p.discovery, undefined, reqDepth);
       update((cur) => {
         if (!cur.discovery) return cur;
         const r = addMoreQuestions(cur.discovery, data.questions, nowIso());
@@ -234,16 +256,32 @@ export function ProjectPage({ id }: { id: string }) {
     }
   }
 
+  /** Add a version, respecting the plan's history limit. When full, the user decides what to delete. */
+  function commitVersion(v: GeneratedPrompt) {
+    const r = addVersion(project!, v, limit("versionHistory"));
+    if (r.status === "added") update(() => r.project);
+    else setFull({ version: v });
+  }
+
   function approveAndGenerate() {
     setApproving(true);
-    update((cur) => {
-      if (!cur.blueprint) return cur;
-      const bp = E.approve(cur.blueprint);
-      const prompt = generatePrompt(bp, cur.targetFormat);
-      const old = cur.prompts.find((x) => x.id === cur.activePromptId);
-      const keep = cur.prompts.filter((x) => !(old && x.id === old.id && !old.edited && !old.aiRefined));
-      return { ...cur, blueprint: bp, prompts: [prompt, ...keep].slice(0, 50), activePromptId: prompt.id, quality: assessQuality(bp, prompt.text, cur.intent), stage: "prompt" };
-    });
+    const cur = project!;
+    if (!cur.blueprint) return setApproving(false);
+    const revision = (cur.blueprintHistory.at(-1)?.revision ?? 0) + 1;
+    const bp = E.approve(cur.blueprint, revision);
+    const snapshot = { id: newId("snap"), revision, at: nowIso(), blueprint: structuredClone(bp) };
+    const history = [...cur.blueprintHistory, snapshot].slice(-limit("blueprintSnapshots"));
+    const profile = isKnownProfile(cur.targetFormat) && !(getProfile(cur.targetFormat).requires && !can(getProfile(cur.targetFormat).requires!)) ? cur.targetFormat : "general";
+    const style = bp.output.detailLevel === "comprehensive" && !can("model_advanced") ? "detailed" : bp.output.detailLevel;
+    void STYLES;
+    const version = composeVersion(bp, cur.intent, profile, style);
+    const base = { ...cur, blueprint: bp, blueprintHistory: history, stage: "prompt" as const };
+    const r = addVersion(base, version, limit("versionHistory"));
+    if (r.status === "added") update(() => r.project);
+    else {
+      update(() => ({ ...base, stage: cur.prompts.length ? "prompt" : "blueprint" }));
+      setFull({ version });
+    }
     window.scrollTo({ top: 0 });
     setApproving(false);
   }
@@ -308,6 +346,7 @@ export function ProjectPage({ id }: { id: string }) {
           onPatchIntent={(patch) => update((p) => (p.intent ? { ...p, intent: { ...p.intent, ...patch } } : p))}
           onStart={() => void startQuestions()}
           onDepth={(d: Depth) => update((p) => ({ ...p, depth: d }))}
+          onCustom={(c: CustomDiscovery) => update((p) => ({ ...p, depth: "custom", customDiscovery: c }))}
           onReanalyze={() => void analyze(project)}
         />
       )}
@@ -317,7 +356,7 @@ export function ProjectPage({ id }: { id: string }) {
       {stage === "blueprint" && project.blueprint && (
         <BlueprintStage project={project} update={update} regenerating={regenerating} error={error} onRegenerate={(s) => void regenerateSection(s)} onApprove={approveAndGenerate} onGoPrompt={() => goStage("prompt")} approving={approving} />
       )}
-      {stage === "prompt" && project.blueprint && project.prompts.length > 0 && <PromptStage project={project} update={update} onGoBlueprint={() => goStage("blueprint")} />}
+      {stage === "prompt" && project.blueprint && project.prompts.length > 0 && <PromptStage project={project} update={update} onGoBlueprint={(sec) => { goStage("blueprint"); if (sec) setTimeout(() => document.getElementById(`bp-${sec}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 200); }} onCommit={commitVersion} />}
 
       <RenameDialog key={String(renaming)} open={renaming} onOpenChange={setRenaming} name={project.name} onSave={(n) => update((p) => ({ ...p, name: truncate(sanitizeInput(n).replace(/\s+/g, " "), LIMITS.projectNameMax) }))} />
       <ConfirmDialog
@@ -332,6 +371,24 @@ export function ProjectPage({ id }: { id: string }) {
           await deleteProject(project.id);
           toast.success("Project deleted");
           router.push("/app/projects");
+        }}
+      />
+      <ConfirmDialog
+        open={full !== null}
+        onOpenChange={(o) => !o && setFull(null)}
+        title="Version history is full"
+        description={
+          removable(project).length > 0
+            ? `This plan keeps up to ${limit("versionHistory")} versions per project. To save this one, the oldest version that isn't pinned, named or in use will be deleted. Nothing is removed unless you confirm. You could also pin or name versions you want to keep, or upgrade for a longer history.`
+            : "Every version is pinned, named or in use, so nothing can be removed automatically. Delete a version yourself from the version list, or upgrade for a longer history."
+        }
+        confirmLabel={removable(project).length > 0 ? "Delete oldest and save" : "OK"}
+        destructive={removable(project).length > 0}
+        onConfirm={() => {
+          if (!full || removable(project).length === 0) return;
+          const room = makeRoom(project);
+          const r = addVersion(room.project, full.version, limit("versionHistory"));
+          if (r.status === "added") update(() => r.project);
         }}
       />
       <ConfirmDialog

@@ -33,7 +33,16 @@ export const AmbiguitySchema = z.object({
 export const ContradictionSchema = z.object({
   text: Text(LIMITS.shortText).min(1),
   between: z.array(Text(LIMITS.shortText)).max(4).default([]),
+  kind: z.enum(["wording", "numeric", "scope", "feasibility"]).optional(),
 });
+
+/** One requirement that has to happen before, or because of, another. */
+export const DependencySchema = z.object({
+  from: Text(LIMITS.shortText).min(1),
+  to: Text(LIMITS.shortText).min(1),
+  why: Text(LIMITS.shortText),
+});
+export type Dependency = z.infer<typeof DependencySchema>;
 
 export const KnownTopicSchema = z.object({
   topic: TopicSchema,
@@ -56,5 +65,9 @@ export const IntentAnalysisSchema = z.object({
   missingInformation: z.array(MissingInfoSchema).max(24),
   ambiguities: z.array(AmbiguitySchema).max(12),
   contradictions: z.array(ContradictionSchema).max(8),
+  /** V1.1 (optional so V1.0 analyses stay valid) */
+  industry: Text(40).nullable().optional(),
+  complexitySignals: z.array(Text(LIMITS.shortText)).max(10).optional(),
+  dependencies: z.array(DependencySchema).max(10).optional(),
 });
 export type IntentAnalysis = z.infer<typeof IntentAnalysisSchema>;

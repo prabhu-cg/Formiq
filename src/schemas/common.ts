@@ -39,7 +39,7 @@ export const SOURCES = ["confirmed", "inferred", "assumption"] as const;
 export const SourceSchema = z.enum(SOURCES);
 export type Source = z.infer<typeof SourceSchema>;
 
-export const DEPTHS = ["quick", "balanced", "thorough"] as const;
+export const DEPTHS = ["quick", "balanced", "thorough", "custom"] as const;
 export const DepthSchema = z.enum(DEPTHS);
 export type Depth = z.infer<typeof DepthSchema>;
 
@@ -47,11 +47,13 @@ export const COMPLEXITIES = ["simple", "moderate", "complex"] as const;
 export const ComplexitySchema = z.enum(COMPLEXITIES);
 export type Complexity = z.infer<typeof ComplexitySchema>;
 
-export const TARGET_FORMATS = ["general", "chatgpt", "claude", "gemini"] as const;
-export const TargetFormatSchema = z.enum(TARGET_FORMATS);
-export type TargetFormat = z.infer<typeof TargetFormatSchema>;
+/** Built-in target profile ids. Targets are registry-driven (see prompt-generator/profiles), so any valid id is accepted. */
+export const TARGET_FORMATS = ["general", "chatgpt", "claude", "gemini", "coding", "website-builder"] as const;
+export const TargetFormatSchema = z.string().min(1).max(40).regex(/^[a-z0-9][a-z0-9-]*$/);
+export type TargetFormat = string;
 
-export const DETAIL_LEVELS = ["concise", "standard", "detailed"] as const;
+/** "standard" is shown to users as "Balanced". Kept as the stored value so V1.0 data stays valid. */
+export const DETAIL_LEVELS = ["concise", "standard", "detailed", "comprehensive"] as const;
 export const DetailLevelSchema = z.enum(DETAIL_LEVELS);
 export type DetailLevel = z.infer<typeof DetailLevelSchema>;
 
@@ -75,12 +77,30 @@ export const TOPICS = [
   "data_source",
   "edge_cases",
   "background",
+  "compliance",
+  "jurisdiction",
+  "integration",
+  "budget",
+  "stakeholders",
+  "brand_voice",
+  "risk",
+  "team_size",
 ] as const;
 export const TopicSchema = z.enum(TOPICS);
 export type Topic = z.infer<typeof TopicSchema>;
 
 export const ImpactSchema = z.enum(["critical", "high", "medium", "low"]);
 export type Impact = z.infer<typeof ImpactSchema>;
+
+export const PLAN_IDS = ["free", "pro"] as const;
+export const PlanIdSchema = z.enum(PLAN_IDS);
+export type PlanId = z.infer<typeof PlanIdSchema>;
+
+export const PrioritySchema = z.enum(["must", "should", "could"]);
+export type Priority = z.infer<typeof PrioritySchema>;
+
+export const SeveritySchema = z.enum(["info", "warning", "critical"]);
+export type Severity = z.infer<typeof SeveritySchema>;
 
 export const IdSchema = z.string().min(1).max(80);
 export const IsoDateSchema = z.string().min(10).max(40);

@@ -32,6 +32,13 @@ export const QuestionSchema = z.object({
   impact: z.number().min(1).max(10),
   impactLevel: ImpactSchema,
   minDepth: DepthSchema.default("balanced"),
+  /** Internal ranking signals (0-1). Never shown to the user. Default to 1 when absent. */
+  relevance: z.number().min(0).max(1).optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  /** A fuller answer to "why does this matter?", shown only when the user asks. */
+  explanation: Text(700).optional(),
+  /** Set when the question was added because of an earlier answer. */
+  conditionalOn: z.object({ questionId: IdSchema, reason: Text(LIMITS.shortText) }).optional(),
 });
 export type Question = z.infer<typeof QuestionSchema>;
 export type QuestionOption = z.infer<typeof QuestionOptionSchema>;
@@ -54,8 +61,19 @@ export const AnswerSchema = z.object({
 });
 export type Answer = z.infer<typeof AnswerSchema>;
 
+/** Settings for the "custom" discovery depth. */
+export const CustomDiscoverySchema = z.object({
+  maxQuestions: z.number().int().min(1).max(20),
+  /** Topics to cover. Empty means any topic. */
+  topics: z.array(TopicSchema).max(30),
+  minImpact: ImpactSchema,
+});
+export type CustomDiscovery = z.infer<typeof CustomDiscoverySchema>;
+export const DEFAULT_CUSTOM_DISCOVERY: CustomDiscovery = { maxQuestions: 6, topics: [], minImpact: "medium" };
+
 export const DiscoverySessionSchema = z.object({
   depth: DepthSchema,
+  custom: CustomDiscoverySchema.optional(),
   /** Every question that may be asked, including ones already answered. */
   pool: z.array(QuestionSchema).max(80),
   /** Question ids in the order they were presented. */
