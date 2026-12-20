@@ -199,3 +199,16 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+test.describe("marketing on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  for (const path of ["/", "/privacy"]) {
+    test(`${path} fits the screen with no sideways scroll`, async ({ page }) => {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, inner: window.innerWidth, client: document.documentElement.clientWidth }));
+      expect(w.doc).toBeLessThanOrEqual(w.client + 1);
+      expect(w.inner).toBeLessThanOrEqual(w.client + 1); // a wide page makes mobile browsers zoom out
+    });
+  }
+});

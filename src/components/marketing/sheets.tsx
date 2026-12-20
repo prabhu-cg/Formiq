@@ -77,7 +77,7 @@ export function QuestionExample() {
       <p className="text-sm font-semibold text-muted-foreground">Question 2 of 5</p>
       <p className="font-display mt-1.5 text-2xl leading-snug text-foreground">Who is this for?</p>
       <p className="mt-1.5 text-base text-muted-foreground">Why I&rsquo;m asking: language, depth and examples change a lot depending on who it is for.</p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {options.map((o) => {
           const on = o === "Customers or clients";
           return (
@@ -134,7 +134,7 @@ export function PromptExample() {
         </div>
         <span className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Copy prompt</span>
       </div>
-      <pre className="prompt-text mt-4 overflow-x-auto rounded-xl border bg-card p-4 text-ink">{`<role>
+      <pre className="prompt-text mt-4 max-w-full overflow-x-auto rounded-xl border bg-card p-4 text-ink">{`<role>
 You are an experienced professional writer and editor.
 </role>
 <objective>

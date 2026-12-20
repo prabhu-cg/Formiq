@@ -31,7 +31,7 @@ export function SiteFooter() {
           <Wordmark />
           <p className="mt-3 text-ink">Think clearly. Instruct intelligently.</p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-2 text-base sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-1 grid-cols-2 gap-x-12 gap-y-2 text-base sm:grid-cols-3">
           <Link href="/app" className="font-semibold text-foreground hover:underline">Open the app</Link>
           <Link href="/#how" className="hover:underline">How it works</Link>
           <Link href="/#honest" className="hover:underline">Where each line comes from</Link>

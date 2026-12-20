@@ -15,7 +15,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export default function PrivacyPage() {
   return (
-    <div className={`${WRAP} grid items-start justify-center gap-x-12 gap-y-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,44rem)_15rem]`}>
+    <div className={`${WRAP} grid grid-cols-1 items-start justify-center gap-x-12 gap-y-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,44rem)_15rem]`}>
       <div className="rounded-2xl border bg-card px-6 py-8 sm:px-10 sm:py-10">
         <h1 className="text-4xl sm:text-5xl">Privacy</h1>
         <p className="mt-3 text-lg text-ink">Formiq has no accounts. Your projects stay in your browser. Your text goes to an AI provider only when you press a button that needs it.</p>
