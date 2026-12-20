@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { Archive, ArchiveRestore, Copy, CopyPlus, Download, FolderPlus, Library, Search, Star, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +18,6 @@ import { createCollection, deleteCollection, updateLibraryMeta } from "@/storage
 import { cn } from "@/lib/utils";
 import { copyText } from "@/utils/clipboard";
 
-const sel = "h-9 rounded-lg border border-input bg-background px-2.5 text-sm";
 
 export function LibraryView() {
   const [rows, setRows] = useState<LibraryRow[] | null>(null);
@@ -97,17 +97,17 @@ export function LibraryView() {
               <Input type="search" value={f.query} onChange={(e) => set("query", e.target.value)} placeholder="Search prompts, notes, tags" aria-label="Search prompts" className="pl-8" />
             </div>
             <label className="grid gap-0.5 text-xs font-semibold">Format
-              <select className={sel} value={f.target} onChange={(e) => set("target", e.target.value)}><option value="all">All</option>{targets.map((t) => <option key={t} value={t}>{TARGET_LABELS[t] ?? t}</option>)}</select></label>
+              <NativeSelect value={f.target} onChange={(e) => set("target", e.target.value)}><option value="all">All</option>{targets.map((t) => <option key={t} value={t}>{TARGET_LABELS[t] ?? t}</option>)}</NativeSelect></label>
             <label className="grid gap-0.5 text-xs font-semibold">Category
-              <select className={sel} value={f.category} onChange={(e) => set("category", e.target.value as LibraryFilter["category"])}><option value="all">All</option>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</select></label>
+              <NativeSelect value={f.category} onChange={(e) => set("category", e.target.value as LibraryFilter["category"])}><option value="all">All</option>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</NativeSelect></label>
             <label className="grid gap-0.5 text-xs font-semibold">Tag
-              <select className={sel} value={f.tag} onChange={(e) => set("tag", e.target.value)}><option value="all">All</option>{tags.map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
+              <NativeSelect value={f.tag} onChange={(e) => set("tag", e.target.value)}><option value="all">All</option>{tags.map((t) => <option key={t} value={t}>{t}</option>)}</NativeSelect></label>
             <label className="grid gap-0.5 text-xs font-semibold">Collection
-              <select className={sel} value={f.collectionId} onChange={(e) => set("collectionId", e.target.value)}><option value="all">All</option>{collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <NativeSelect value={f.collectionId} onChange={(e) => set("collectionId", e.target.value)}><option value="all">All</option>{collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect></label>
             <label className="grid gap-0.5 text-xs font-semibold">Show
-              <select className={sel} value={f.archived} onChange={(e) => set("archived", e.target.value as LibraryFilter["archived"])}><option value="hide">Active</option><option value="only">Archived</option><option value="all">Everything</option></select></label>
+              <NativeSelect value={f.archived} onChange={(e) => set("archived", e.target.value as LibraryFilter["archived"])}><option value="hide">Active</option><option value="only">Archived</option><option value="all">Everything</option></NativeSelect></label>
             <label className="grid gap-0.5 text-xs font-semibold">Sort
-              <select className={sel} value={f.sort} onChange={(e) => set("sort", e.target.value as LibraryFilter["sort"])}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title</option></select></label>
+              <NativeSelect value={f.sort} onChange={(e) => set("sort", e.target.value as LibraryFilter["sort"])}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title</option></NativeSelect></label>
             <button type="button" aria-pressed={f.favoritesOnly} onClick={() => set("favoritesOnly", !f.favoritesOnly)} className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border border-border-strong px-3.5 text-sm font-semibold hover:bg-secondary", f.favoritesOnly && "border-primary bg-primary-soft")}>
               <Star className="size-3.5" aria-hidden /> Favourites
             </button>

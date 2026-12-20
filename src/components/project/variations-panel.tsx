@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { Columns2, Copy, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -17,9 +18,9 @@ function Picker({ value, onChange, label, options }: { value: Pick; onChange: (v
   return (
     <label className="grid gap-1 text-sm font-semibold">
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value as Pick)} className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm font-normal">
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value as Pick)} >
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

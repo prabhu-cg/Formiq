@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { Check, ChevronDown, Copy, Download, FileText, Loader2, Pencil, RefreshCw, SpellCheck, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -120,7 +121,7 @@ export function PromptStage({ project, update, onGoBlueprint, onCommit }: { proj
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="grid gap-1">
               <label htmlFor="profile" className="text-sm font-semibold">Written for</label>
-              <select
+              <NativeSelect
                 id="profile"
                 value={active.target}
                 onChange={(e) => {
@@ -128,13 +129,13 @@ export function PromptStage({ project, update, onGoBlueprint, onCommit }: { proj
                   if (p.requires && !can(p.requires)) return void lockedMsg(p.requires);
                   if (e.target.value !== active.target) regenerate(e.target.value);
                 }}
-                className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
+                
               >
                 {(["chat", "general", "coding", "builder"] as const).flatMap((g) => {
                   const list = profiles.filter((p) => (g === "general" ? p.group === "general" : p.group === g));
                   return list.length ? [<optgroup key={g} label={{ chat: "Chat assistants", general: "Any AI", coding: "Coding assistants", builder: "Website builders" }[g]}>{list.map((p) => <option key={p.id} value={p.id}>{p.label}{p.requires && !can(p.requires) ? " (Pro)" : ""}</option>)}</optgroup>] : [];
                 })}
-              </select>
+              </NativeSelect>
             </div>
             <div className="grid gap-1">
               <span className="text-sm font-semibold" id="style-l">Style</span>

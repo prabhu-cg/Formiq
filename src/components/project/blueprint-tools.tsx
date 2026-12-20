@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { AlertTriangle, Check, CircleHelp, LayoutTemplate, ListChecks, OctagonAlert, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -177,13 +178,13 @@ function Compare({ project }: { project: Project }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label htmlFor="cmp-base" className="font-semibold text-foreground">Compare the current draft with</label>
-        <select id="cmp-base" value={snap.id} onChange={(e) => setBase(e.target.value)} className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm">
+        <NativeSelect id="cmp-base" value={snap.id} onChange={(e) => setBase(e.target.value)} >
           {snaps.map((s) => (
             <option key={s.id} value={s.id}>
               Revision {s.revision} · {new Date(s.at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       {d.identical ? (
         <p className="text-sm text-muted-foreground">No differences: the draft matches revision {snap.revision}.</p>
