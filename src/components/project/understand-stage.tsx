@@ -308,7 +308,7 @@ export function UnderstandStage({
           </div>
           <Button size="lg" onClick={onStart} disabled={busy !== null}>
             {busy === "questions" || busy === "blueprint" ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
-            {hasSession ? "Continue" : importantMissing === 0 && project.depth === "quick" ? "Build my blueprint" : "Start the questions"}
+            {hasSession ? "Continue" : importantMissing === 0 && project.depth === "quick" ? "Build my prompt" : "Start the questions"}
             {busy === null && <ArrowRight data-icon="inline-end" />}
           </Button>
         </div>

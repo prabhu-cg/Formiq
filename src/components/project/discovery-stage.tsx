@@ -293,6 +293,14 @@ export function DiscoveryStage({
   const prog = progress(session, intent);
   const enough = hasEnough(session, intent);
 
+  // Answering the last question builds the prompt straight away. Reopening a finished session never does.
+  const wasComplete = useRef(complete);
+  useEffect(() => {
+    if (complete && !wasComplete.current && !project.blueprint && busy === null) onBuild();
+    wasComplete.current = complete;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [complete]);
+
   const apply = (fn: (s: DiscoverySession) => DiscoverySession) => update((p) => (p.discovery ? { ...p, discovery: fn(p.discovery) } : p));
   const submit = (status: "answered" | "skipped" | "unknown", value = "", optionIds: string[] = []) => {
     if (!q) return;
@@ -335,7 +343,7 @@ export function DiscoveryStage({
           {!complete && enough && (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-src-confirmed-bg px-4 py-3 text-sm text-src-confirmed">
               <p className="flex items-center gap-2 font-semibold"><Check className="size-4" aria-hidden /> You&rsquo;ve covered the essentials. More answers make it sharper, but you can build now.</p>
-              <Button size="sm" onClick={() => (apply((s) => finish(s, nowIso())), onBuild())} disabled={busy !== null}>Build my blueprint</Button>
+              <Button size="sm" onClick={() => (apply((s) => finish(s, nowIso())), onBuild())} disabled={busy !== null}>Build my prompt</Button>
             </div>
           )}
 
@@ -343,12 +351,12 @@ export function DiscoveryStage({
             <div>
               <h3 className="text-xl">That&rsquo;s everything I need to ask</h3>
               <p className="mt-2 max-w-[var(--measure)] text-muted-foreground">
-                You answered {prog.answered} question{prog.answered === 1 ? "" : "s"}. Next I&rsquo;ll build a blueprint you can read through and edit before any prompt is written.
+                You answered {prog.answered} question{prog.answered === 1 ? "" : "s"}. I&rsquo;ll turn them into your prompt now. The blueprint behind it stays open to review and edit.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <Button size="lg" onClick={onBuild} disabled={busy !== null}>
                   {busy === "blueprint" ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
-                  Build my blueprint <ArrowRight data-icon="inline-end" />
+                  Build my prompt <ArrowRight data-icon="inline-end" />
                 </Button>
                 <Button
                   variant="outline"
@@ -370,7 +378,7 @@ export function DiscoveryStage({
                   I stopped here on purpose: {skippedAsNotWorthIt(session, intent)} more question{skippedAsNotWorthIt(session, intent) === 1 ? "" : "s"} would add very little for this task, so I didn&rsquo;t ask. You can still ask for more.
                 </p>
               )}
-              {noMore && <p role="status" className="mt-3 text-sm text-muted-foreground">No more useful questions came up. Your blueprint is ready to build.</p>}
+              {noMore && <p role="status" className="mt-3 text-sm text-muted-foreground">No more useful questions came up. Your prompt is ready to build.</p>}
               {!canRequestMore(session) && <p className="mt-3 text-sm text-muted-foreground">That&rsquo;s the maximum number of extra rounds for one project.</p>}
             </div>
           ) : (
@@ -389,7 +397,7 @@ export function DiscoveryStage({
               />
               <div className="mt-8 border-t pt-4">
                 <Button variant="ghost" size="sm" disabled={busy !== null} onClick={() => (apply((s) => finish(s, nowIso())), onBuild())}>
-                  Skip the rest and build my blueprint
+                  Skip the rest and build my prompt
                 </Button>
               </div>
             </>

@@ -12,6 +12,11 @@ test.describe("mobile workflow", () => {
     await expect(page.getByRole("complementary", { name: "Primary" })).toBeHidden();
     await expect(idea(page)).toBeVisible();
     await noHorizontalScroll(page);
+    // both start buttons fit on the phone screen
+    for (const name of ["Just give me the prompt", "Understand my idea"]) {
+      const box = await page.getByRole("button", { name }).boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    }
     for (const [name, path] of [["Projects", "/projects"], ["Library", "/library"], ["Templates", "/templates"], ["Settings", "/settings"]] as const) {
       await nav.getByRole("link", { name }).click();
       await page.waitForURL(`**/app${path}`);
@@ -42,7 +47,7 @@ test.describe("mobile workflow", () => {
     await buildBlueprint(page);
     await noHorizontalScroll(page);
     // sticky approve bar sits above the tab bar, not under it
-    const approveBtn = page.getByRole("button", { name: /Approve and generate prompt/ });
+    const approveBtn = page.getByRole("button", { name: /Approve and (re)?generate prompt/ });
     const nav = await page.getByRole("navigation", { name: "Main" }).boundingBox();
     const b = await approveBtn.boundingBox();
     expect(b!.y + b!.height).toBeLessThanOrEqual(nav!.y + 1);

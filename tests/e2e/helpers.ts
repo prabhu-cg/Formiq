@@ -3,24 +3,30 @@ import { expect, type Page } from "@playwright/test";
 export const IDEA = "Write a blog post about dogs";
 export const idea = (page: Page) => page.getByRole("textbox", { name: /describe what you want to achieve/i });
 
-/** Create a project from the workspace and wait for the Understand stage. */
+/** Create a project from the workspace. Analysis runs automatically and lands on the first question. */
 export async function startProject(page: Page, text = IDEA) {
   await page.goto("/app");
   await idea(page).fill(text);
   await page.getByRole("button", { name: "Understand my idea" }).click();
   await page.waitForURL(/\/project\//);
-  await expect(page.getByRole("heading", { name: /Here.s what I understood/ })).toBeVisible();
+  await expect(page.getByText(/Question 1 of/)).toBeVisible();
 }
 
+/** Open one of the project step tabs (Understand, Questions, Blueprint, Prompt). */
+export async function openStep(page: Page, name: RegExp | string) {
+  await page.getByRole("navigation", { name: "Project steps" }).getByRole("button", { name }).click();
+}
+
+/** Kept for readability: starting a project already opens the questions. */
 export async function beginQuestions(page: Page) {
-  await page.getByRole("button", { name: /Start the questions/ }).click();
   await expect(page.getByText(/Question 1 of/)).toBeVisible();
 }
 
 /** Answer every remaining question by picking the first option (or typing text). */
 export async function answerAll(page: Page, text = "Some detail") {
   for (let i = 0; i < 15; i++) {
-    if (await page.getByRole("heading", { name: /That.s everything I need to ask/ }).isVisible()) return;
+    // Once the last question is answered the prompt is built automatically, so the question form simply goes away.
+    if (!(await page.getByText(/Question \d+ of/).isVisible())) return;
     const opt = page.locator("fieldset label").first();
     if (await opt.count()) await opt.click();
     else await page.locator("form textarea").first().fill(text);
@@ -29,8 +35,12 @@ export async function answerAll(page: Page, text = "Some detail") {
   }
 }
 
+/** Open the blueprint. Finishing the questions already built the prompt, so go back and review the blueprint behind it. */
 export async function buildBlueprint(page: Page) {
-  await page.getByRole("button", { name: /Build my blueprint/ }).first().click();
+  const build = page.getByRole("button", { name: /Build my prompt/ }).first();
+  if (await build.isVisible().catch(() => false)) await build.click();
+  await expect(page.getByRole("heading", { name: "Your prompt" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Project steps" }).getByRole("button", { name: /Blueprint/ }).click();
   await expect(page.getByRole("heading", { name: "Review your blueprint" })).toBeVisible();
 }
 
@@ -44,8 +54,7 @@ export async function makePrompt(page: Page, text = IDEA) {
   await startProject(page, text);
   await beginQuestions(page);
   await answerAll(page);
-  await buildBlueprint(page);
-  await approve(page);
+  await expect(page.getByRole("heading", { name: "Your prompt" })).toBeVisible();
 }
 
 export async function noHorizontalScroll(page: Page) {

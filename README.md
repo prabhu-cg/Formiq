@@ -9,10 +9,10 @@ Live: **https://getformiq.vercel.app** (runs a labelled Mock AI; see Deploying).
 Formiq turns a vague idea into a precise, structured AI prompt. Instead of handing you a template, it works out what you mean, asks only the questions that would change the result, builds an editable blueprint, and then writes the prompt from that blueprint.
 
 1. Describe an idea in your own words.
-2. Formiq identifies the intent, and what is stated, inferred, assumed or missing.
+2. Formiq identifies the intent, and what is stated, inferred, assumed or missing, then goes straight to the questions (no extra click).
 3. It asks one contextual question at a time (skip, "I don't know", go back, edit any answer).
-4. It builds a structured blueprint. Every line is editable and marked **You said / Inferred / Assumed**.
-5. You approve it and get a complete prompt (General, ChatGPT, Claude, Gemini, coding-assistant or website-builder layouts, in four styles), plus a rule-based instruction-quality report.
+4. When the last question is answered it builds a structured blueprint and the prompt in one step. The blueprint stays open to review: every line is editable and marked **You said / Inferred / Assumed**. "Just give me the prompt" skips the questions and marks every gap as an assumption.
+5. You get a complete prompt (General, ChatGPT, Claude, Gemini, coding-assistant or website-builder layouts, in four styles), plus a rule-based instruction-quality report.
 6. Copy it, export Markdown or text, and find it again later in My Projects or the Prompt Library.
 
 No account is needed. Projects live in your browser (IndexedDB). JSON backup and restore is built in.

@@ -21,8 +21,8 @@ const SAMPLE_LAYOUTS: { target: TargetFormat; text: string }[] = (() => {
 const STATIONS = [
   { n: "1", title: "Say it loosely", body: "Write what you want the way you would tell a colleague. A sentence is enough. You don't need to know anything about prompts.", node: <ComposerExample />, side: "left" },
   { n: "2", title: "Answer only what matters", body: "Formiq works out what is missing and asks about it, one question at a time, most important first. It never asks what you already told it, and you can skip, say “I don’t know”, go back or change an answer.", node: <QuestionExample />, side: "right" },
-  { n: "3", title: "Read the blueprint", body: "Before any prompt exists you see the plan it will be written from. Every line is editable, and every line shows whether you said it, Formiq inferred it, or it is an assumption.", node: <BlueprintExample />, side: "left" },
-  { n: "4", title: "Copy a complete prompt", body: "Approve the blueprint and get one self-contained prompt, laid out for General use, ChatGPT, Claude or Gemini. Edit it, export it, and see a plain check of how complete your instructions are.", node: <PromptExample />, side: "right" },
+  { n: "3", title: "Check the blueprint behind it", body: "Your answers become a plan the prompt is written from. Open it any time: every line is editable, and every line shows whether you said it, Formiq inferred it, or it is an assumption.", node: <BlueprintExample />, side: "left" },
+  { n: "4", title: "Copy a complete prompt", body: "Answer the last question and the prompt is written straight away: one self-contained prompt, laid out for General use, ChatGPT, Claude or Gemini. Edit it, export it, and see a plain check of how complete your instructions are. In a hurry? “Just give me the prompt” skips the questions and labels every guess as an assumption.", node: <PromptExample />, side: "right" },
 ] as const;
 
 const FEATURES = [
@@ -59,6 +59,7 @@ export default function LandingPage() {
             Formiq asks only the questions that would change the result, then writes your AI prompt from a blueprint you can read and edit.
           </p>
           <form action="/app" method="get" className="hero-in mt-8" style={{ ["--i" as string]: 2 }}>
+            <input type="hidden" name="go" value="1" />
             <label htmlFor="hero-idea" className="sr-only">Describe what you want to achieve</label>
             <textarea
               id="hero-idea"

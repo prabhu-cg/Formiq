@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { idea, noHorizontalScroll } from "./helpers";
+import { noHorizontalScroll } from "./helpers";
 
 test.describe("marketing website", () => {
   test("the landing page shows the offer, the sheet and a working action", async ({ page }) => {
@@ -12,14 +12,14 @@ test.describe("marketing website", () => {
     await expect(page.getByRole("textbox", { name: "Describe what you want to achieve" })).toHaveAttribute("placeholder", /It doesn't have to be perfect\./);
   });
 
-  test("typing an idea in the hero opens the app with it prefilled", async ({ page }) => {
+  test("one click on the hero starts the project with the idea typed there", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("textbox", { name: "Describe what you want to achieve" }).fill("Plan a launch campaign for our new running shoe");
     await page.getByRole("button", { name: "Understand my idea" }).click();
-    await page.waitForURL(/\/app\?idea=/);
-    await expect(idea(page)).toHaveValue("Plan a launch campaign for our new running shoe");
-    await idea(page).press("Control+Enter");
+    // one click is enough: the app starts from the idea you typed instead of asking again
     await page.waitForURL(/\/app\/project\//);
+    await expect(page.getByText(/Question 1 of/)).toBeVisible();
+    await expect(page.getByText("Plan a launch campaign for our new running shoe").first()).toBeVisible();
   });
 
   test("navigation: anchors, privacy page, app link and 404", async ({ page }) => {

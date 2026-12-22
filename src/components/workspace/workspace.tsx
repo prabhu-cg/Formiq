@@ -114,7 +114,7 @@ export function Workspace() {
             <button type="button" aria-label="Don't use the template" onClick={() => setTpl(null)} className="grid size-5 place-items-center rounded-full hover:bg-[var(--state-hover)]"><X className="size-3" /></button>
           </p>
         )}
-        <IdeaComposer value={idea} onChange={setIdea} templateId={tpl?.id} />
+        <IdeaComposer value={idea} onChange={setIdea} templateId={tpl?.id} autoStart={params.get("go") === "1" && !loading} />
 
         <section aria-labelledby="examples-h" className="mt-9">
           <h2 id="examples-h" className="flex items-center gap-2 text-base font-bold">

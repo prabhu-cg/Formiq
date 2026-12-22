@@ -2,7 +2,7 @@
 
 import { ArrowRight, ClipboardPaste, Loader2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -76,7 +76,7 @@ export function DepthSelect({ value, onChange, id, size = "default" }: { value: 
   );
 }
 
-export function IdeaComposer({ value, onChange, templateId }: { value: string; onChange: (v: string) => void; templateId?: string }) {
+export function IdeaComposer({ value, onChange, templateId, autoStart = false }: { value: string; onChange: (v: string) => void; templateId?: string; autoStart?: boolean }) {
   const { can } = useEntitlements();
   const [custom, setCustom] = useState<CustomDiscovery>(DEFAULT_CUSTOM_DISCOVERY);
   const router = useRouter();
@@ -95,7 +95,7 @@ export function IdeaComposer({ value, onChange, templateId }: { value: string; o
   const over = len > LIMITS.descriptionMax;
   const injection = value.length > 20 && detectInjection(value);
 
-  async function submit() {
+  async function submit(fast = false) {
     const text = sanitizeInput(value);
     if (text.length < LIMITS.descriptionMin) {
       setError("Add a few more words. A sentence is plenty, for example what you want to make and who it's for.");
@@ -115,12 +115,22 @@ export function IdeaComposer({ value, onChange, templateId }: { value: string; o
     setBusy(true);
     try {
       const p = await createProject({ description: text, depth, targetFormat: settings.defaultTarget, ...(depth === "custom" ? { customDiscovery: custom } : {}), ...(templateId ? { templateId } : {}) });
-      router.push(`/app/project/${p.id}`);
+      router.push(`/app/project/${p.id}${fast ? "?fast=1" : ""}`);
     } catch (e) {
       setBusy(false);
       setError((e as Error).message || "Couldn't start the project. Please try again.");
     }
   }
+
+  // Arriving from the marketing page with an idea already typed: start right away instead of asking for a second click.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoStart || !ready || autoStarted.current) return;
+    autoStarted.current = true;
+    window.history.replaceState(null, "", "/app");
+    if (value.trim()) void Promise.resolve().then(() => submit());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart, ready]);
 
   async function paste() {
     try {
@@ -200,7 +210,7 @@ export function IdeaComposer({ value, onChange, templateId }: { value: string; o
             <span className="sr-only">{over ? " characters, over the limit" : " characters"}</span>
           </span>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-3 sm:w-auto sm:flex-nowrap">
           <div className="flex items-center gap-2">
             <span className="hidden text-xs font-semibold text-muted-foreground sm:inline" aria-hidden>
               Questions
@@ -208,11 +218,16 @@ export function IdeaComposer({ value, onChange, templateId }: { value: string; o
             <DepthSelect value={depth} onChange={setDepthChoice} />
             {depth === "custom" && <CustomDiscoveryDialog value={custom} onSave={setCustom} label="Set up" />}
           </div>
-          <Button type="submit" size="lg" disabled={busy} className="h-9 px-4 text-sm font-bold">
-            {busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
-            Understand my idea
-            {!busy && <ArrowRight data-icon="inline-end" />}
-          </Button>
+          <div className="flex w-full items-center gap-2 min-[30rem]:w-auto">
+            <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => void submit(true)} title="Skip the questions. Formiq fills the gaps with labelled assumptions." className="h-9 flex-1 px-3.5 text-sm font-bold min-[30rem]:flex-none">
+              Just give me the prompt
+            </Button>
+            <Button type="submit" size="lg" disabled={busy} className="h-9 flex-1 px-4 text-sm font-bold min-[30rem]:flex-none">
+              {busy ? <Loader2 className="animate-spin" data-icon="inline-start" /> : null}
+              Understand my idea
+              {!busy && <ArrowRight data-icon="inline-end" />}
+            </Button>
+          </div>
         </div>
       </div>
     </form>

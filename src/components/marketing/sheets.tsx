@@ -62,6 +62,7 @@ export function ComposerExample() {
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <span className="inline-flex h-9 items-center rounded-lg border border-input bg-background px-3 text-sm text-foreground">Questions: Balanced</span>
+        <span className="inline-flex h-10 items-center rounded-full border border-input bg-background px-4 text-base font-semibold text-foreground max-sm:hidden">Just give me the prompt</span>
         <span className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-base font-semibold text-primary-foreground">
           Understand my idea <ArrowRight className="size-4" aria-hidden />
         </span>

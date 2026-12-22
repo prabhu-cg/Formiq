@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { makePrompt, startProject, beginQuestions, buildBlueprint, answerAll } from "./helpers";
+import { makePrompt, startProject, beginQuestions, buildBlueprint, answerAll, openStep } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -26,16 +26,16 @@ for (const theme of ["light", "dark"] as const) {
 
     test("every stage of a project", async ({ page }) => {
       await startProject(page);
-      await scan(page, "understand");
-      await beginQuestions(page);
       await scan(page, "question");
+      await openStep(page, /Understand/);
+      await scan(page, "understand");
+      await openStep(page, /Questions/);
+      await beginQuestions(page);
       await answerAll(page);
-      await scan(page, "discovery complete");
-      await buildBlueprint(page);
-      await scan(page, "blueprint");
-      await page.getByRole("button", { name: /Approve and generate prompt/ }).click();
       await expect(page.getByRole("heading", { name: "Your prompt" })).toBeVisible();
       await scan(page, "prompt");
+      await buildBlueprint(page);
+      await scan(page, "blueprint");
     });
 
     test("open menus and dialogs", async ({ page }) => {

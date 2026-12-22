@@ -20,8 +20,7 @@ import { useEntitlements } from "@/entitlements/client";
 import { mergeSeed } from "@/blueprint/seed";
 import { templateSeed } from "@/blueprint/template-lookup";
 import { addVersion, composeVersion, getProfile, isKnownProfile, makeRoom, removable } from "@/prompt-generator";
-import { STYLES } from "@/prompt-generator/styles";
-import { DEFAULT_CUSTOM_DISCOVERY, type CustomDiscovery, type GeneratedPrompt } from "@/schemas";
+import { DEFAULT_CUSTOM_DISCOVERY, type Blueprint, type CustomDiscovery, type GeneratedPrompt } from "@/schemas";
 import { newId } from "@/utils/id";
 import { allowedDepth } from "@/components/workspace/composer";
 import { fetchInitialQuestions, fetchMoreQuestions } from "@/discovery/service";
@@ -91,24 +90,39 @@ export function ProjectPage({ id }: { id: string }) {
 
   const project = load.status === "ready" ? load.project : null;
 
+  /** The newest in-memory project (state captured by a closure can be a render behind). */
+  function latest(): Project {
+    let cur!: Project;
+    update((p) => ((cur = p), p));
+    return cur ?? project!;
+  }
+
   /* ---- 1. analyse the idea ---- */
-  async function analyze(p: Project) {
+  /** `then` carries on automatically so the user never has to click through the summary. */
+  async function analyze(p: Project, then?: "questions" | "prompt") {
     setBusy("analyze");
     setError(null);
+    let ok = false;
     try {
       const { data, meta } = await analyzeDescription(p.originalDescription);
       update((cur) => ({ ...cur, intent: data, intentProvider: { provider: meta.provider, kind: meta.kind }, stage: cur.stage === "idea" ? "understand" : cur.stage }));
+      ok = true;
     } catch (e) {
       setError(msg(e, "Something went wrong while analysing your idea."));
     } finally {
       setBusy(null);
     }
+    if (ok && then === "questions") await startQuestions();
+    if (ok && then === "prompt") await buildBlueprint(undefined, true);
   }
 
   useEffect(() => {
     if (project && !project.intent && !analyzeStarted.current) {
       analyzeStarted.current = true;
-      void Promise.resolve().then(() => analyze(project));
+      // "?fast=1" comes from "Just give me the prompt": skip the questions and assume the gaps.
+      const fast = new URLSearchParams(window.location.search).get("fast") === "1";
+      if (fast) window.history.replaceState(null, "", window.location.pathname);
+      void Promise.resolve().then(() => analyze(project, fast ? "prompt" : "questions"));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project?.id, Boolean(project?.intent)]);
@@ -155,8 +169,9 @@ export function ProjectPage({ id }: { id: string }) {
   };
 
   /* ---- 2. questions ---- */
-  async function buildBlueprint(sessionOverride?: Project["discovery"]) {
-    const p = project!;
+  /** Build the blueprint. With `thenPrompt`, also approve it and write the first prompt in one go. */
+  async function buildBlueprint(sessionOverride?: Project["discovery"], thenPrompt = false) {
+    const p = latest();
     if (!p.intent) return;
     setBusy("blueprint");
     setError(null);
@@ -166,7 +181,19 @@ export function ProjectPage({ id }: { id: string }) {
       // Template content is added as "inferred" and never overrides what the user said.
       const { seed } = await templateSeed(p.templateId);
       const bp = seed ? mergeSeed(data, seed) : data;
-      update((cur) => ({ ...cur, blueprint: bp, blueprintProvider: { provider: meta.provider, kind: meta.kind }, stage: "blueprint" }));
+      const blueprintProvider = { provider: meta.provider, kind: meta.kind };
+      if (thenPrompt) {
+        let overflow: GeneratedPrompt | null = null;
+        update((cur) => {
+          const r = withPrompt({ ...cur, blueprint: bp, blueprintProvider }, bp);
+          if (r.status === "added") return r.project;
+          overflow = r.version;
+          return { ...r.base, stage: "blueprint" };
+        });
+        if (overflow) setFull({ version: overflow });
+      } else {
+        update((cur) => ({ ...cur, blueprint: bp, blueprintProvider, stage: "blueprint" }));
+      }
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(msg(e, "Couldn't build the blueprint. Your answers are saved. Please try again."));
@@ -176,7 +203,8 @@ export function ProjectPage({ id }: { id: string }) {
   }
 
   async function startQuestions() {
-    const p = project!;
+    const p = latest();
+    if (!p.intent) return;
     const intent = p.intent as IntentAnalysis;
     if (p.discovery) {
       // Resuming keeps whatever depth the session was started with, even one a plan no longer includes.
@@ -200,9 +228,9 @@ export function ProjectPage({ id }: { id: string }) {
       if (isComplete(session, intent)) {
         session = finish(session, nowIso());
         update((cur) => ({ ...cur, discovery: session }));
-        toast.info("Your description already covers what matters. Building your blueprint.");
+        toast.info("Your description already covers what matters. Building your prompt.");
         setBusy(null);
-        await buildBlueprint(session);
+        await buildBlueprint(session, true);
         return;
       }
       update((cur) => ({ ...cur, discovery: session, stage: "discovery" }));
@@ -237,7 +265,8 @@ export function ProjectPage({ id }: { id: string }) {
     return Math.max(added, 0) || (added === -1 ? 1 : 0);
   }
 
-  const requestBuild = () => (project.blueprint ? setRebuildAsk(true) : void buildBlueprint());
+  // First build goes straight to the prompt; rebuilding an existing blueprint asks first and returns to review.
+  const requestBuild = () => (project.blueprint ? setRebuildAsk(true) : void buildBlueprint(undefined, true));
 
   /* ---- 3. blueprint ---- */
   async function regenerateSection(section: SectionKey) {
@@ -263,24 +292,29 @@ export function ProjectPage({ id }: { id: string }) {
     else setFull({ version: v });
   }
 
-  function approveAndGenerate() {
-    setApproving(true);
-    const cur = project!;
-    if (!cur.blueprint) return setApproving(false);
+  /** Approve a blueprint and compose its prompt. Pure: returns the project to save, or the version that did not fit. */
+  function withPrompt(cur: Project, blueprint: Blueprint): { status: "added"; project: Project } | { status: "full"; version: GeneratedPrompt; base: Project } {
     const revision = (cur.blueprintHistory.at(-1)?.revision ?? 0) + 1;
-    const bp = E.approve(cur.blueprint, revision);
+    const bp = E.approve(blueprint, revision);
     const snapshot = { id: newId("snap"), revision, at: nowIso(), blueprint: structuredClone(bp) };
     const history = [...cur.blueprintHistory, snapshot].slice(-limit("blueprintSnapshots"));
     const profile = isKnownProfile(cur.targetFormat) && !(getProfile(cur.targetFormat).requires && !can(getProfile(cur.targetFormat).requires!)) ? cur.targetFormat : "general";
     const style = bp.output.detailLevel === "comprehensive" && !can("model_advanced") ? "detailed" : bp.output.detailLevel;
-    void STYLES;
     const version = composeVersion(bp, cur.intent, profile, style);
     const base = { ...cur, blueprint: bp, blueprintHistory: history, stage: "prompt" as const };
     const r = addVersion(base, version, limit("versionHistory"));
+    return r.status === "added" ? { status: "added", project: r.project } : { status: "full", version, base };
+  }
+
+  function approveAndGenerate() {
+    setApproving(true);
+    const cur = project!;
+    if (!cur.blueprint) return setApproving(false);
+    const r = withPrompt(cur, cur.blueprint);
     if (r.status === "added") update(() => r.project);
     else {
-      update(() => ({ ...base, stage: cur.prompts.length ? "prompt" : "blueprint" }));
-      setFull({ version });
+      update(() => ({ ...r.base, stage: cur.prompts.length ? "prompt" : "blueprint" }));
+      setFull({ version: r.version });
     }
     window.scrollTo({ top: 0 });
     setApproving(false);
@@ -342,7 +376,7 @@ export function ProjectPage({ id }: { id: string }) {
           project={project}
           busy={busy}
           error={error}
-          onRetry={() => void analyze(project)}
+          onRetry={() => void analyze(project, "questions")}
           onPatchIntent={(patch) => update((p) => (p.intent ? { ...p, intent: { ...p.intent, ...patch } } : p))}
           onStart={() => void startQuestions()}
           onDepth={(d: Depth) => update((p) => ({ ...p, depth: d }))}
@@ -356,7 +390,7 @@ export function ProjectPage({ id }: { id: string }) {
       {stage === "blueprint" && project.blueprint && (
         <BlueprintStage project={project} update={update} regenerating={regenerating} error={error} onRegenerate={(s) => void regenerateSection(s)} onApprove={approveAndGenerate} onGoPrompt={() => goStage("prompt")} approving={approving} />
       )}
-      {stage === "prompt" && project.blueprint && project.prompts.length > 0 && <PromptStage project={project} update={update} onGoBlueprint={(sec) => { goStage("blueprint"); if (sec) setTimeout(() => document.getElementById(`bp-${sec}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 200); }} onCommit={commitVersion} />}
+      {stage === "prompt" && project.blueprint && project.prompts.length > 0 && <PromptStage project={project} update={update} onGoBlueprint={(sec) => { goStage("blueprint"); if (sec) setTimeout(() => document.getElementById(`bp-${sec}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 200); }} onCommit={commitVersion} onRefine={() => goStage(project.discovery ? "discovery" : "understand")} />}
 
       <RenameDialog key={String(renaming)} open={renaming} onOpenChange={setRenaming} name={project.name} onSave={(n) => update((p) => ({ ...p, name: truncate(sanitizeInput(n).replace(/\s+/g, " "), LIMITS.projectNameMax) }))} />
       <ConfirmDialog
@@ -398,7 +432,7 @@ export function ProjectPage({ id }: { id: string }) {
         description="You already have a blueprint for this project. Rebuilding replaces it, including any edits you made. To keep your edits, cancel and open the Blueprint step instead."
         confirmLabel="Rebuild blueprint"
         destructive
-        onConfirm={() => buildBlueprint()}
+        onConfirm={() => buildBlueprint(undefined, false)}
       />
     </div>
   );

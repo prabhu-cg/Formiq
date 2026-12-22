@@ -65,7 +65,6 @@ test.describe("Pro plan", () => {
     await idea(page).fill("Write a blog post about dogs");
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await page.waitForURL(/\/project\//);
-    await expect(page.getByRole("heading", { name: /Here.s what I understood/ })).toBeVisible();
     await beginQuestions(page);
     await expect(page.getByText(/Question 1 of [12]\b/)).toBeVisible();
   });
@@ -165,7 +164,6 @@ test.describe("Pro plan", () => {
     await expect(page.getByText(/Starting from the/)).toBeVisible();
     await page.getByRole("button", { name: "Understand my idea" }).click();
     await page.waitForURL(/\/project\//);
-    await expect(page.getByRole("heading", { name: /Here.s what I understood/ })).toBeVisible();
     await beginQuestions(page);
     await answerAll(page);
     await buildBlueprint(page);

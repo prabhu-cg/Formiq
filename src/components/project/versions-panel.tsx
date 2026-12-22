@@ -31,14 +31,14 @@ export function VersionsPanel({ project, active, onUse, onRestore, onDuplicate, 
   const diff = cmp ? comparePrompts(cmp.text, active.text) : null;
 
   return (
-    <section aria-labelledby="hist-h" className="mt-10">
+    <section aria-labelledby="hist-h" className="mt-10 pb-4">
       <h3 id="hist-h" className="flex items-center gap-2 text-base font-bold"><History className="size-4 text-primary-text" aria-hidden /> Versions ({project.prompts.length} of {max})</h3>
       <p className="mt-1 text-sm text-muted-foreground">Every change is saved as a new version. Pin or name one to protect it from being cleared when history is full.</p>
-      <ul className="ledger mt-1">
+      <ul className="ledger mt-2">
         {project.prompts.map((v) => {
           const isActive = v.id === active.id;
           return (
-            <li key={v.id} className={cn("py-3", isActive && "bg-primary-soft/40")}>
+            <li key={v.id} className={cn("px-3.5 py-3.5", isActive && "rounded-lg border-transparent bg-primary-soft/50")}>
               <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">

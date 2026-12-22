@@ -27,7 +27,7 @@ import { VersionsPanel } from "./versions-panel";
 
 type Update = (fn: (p: Project) => Project) => void;
 
-export function PromptStage({ project, update, onGoBlueprint, onCommit }: { project: Project; update: Update; onGoBlueprint: (section?: SectionKey) => void; onCommit: (v: GeneratedPrompt) => void }) {
+export function PromptStage({ project, update, onGoBlueprint, onCommit, onRefine }: { project: Project; update: Update; onGoBlueprint: (section?: SectionKey) => void; onCommit: (v: GeneratedPrompt) => void; onRefine?: () => void }) {
   const { can, limit } = useEntitlements();
   const { settings } = useSettings();
   const router = useRouter();
@@ -110,6 +110,13 @@ export function PromptStage({ project, update, onGoBlueprint, onCommit }: { proj
               </p>
             </div>
           </header>
+
+          {!project.discovery && onRefine && (
+            <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-muted px-3.5 py-2.5 text-sm">
+              <span className="font-semibold">Built without questions, so gaps are filled with assumptions.</span>
+              <button type="button" onClick={onRefine} className="font-bold text-primary-text underline">Answer a few to sharpen it</button>
+            </p>
+          )}
 
           {!bp.approved && (
             <p role="status" className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border bg-warn-bg px-3.5 py-2.5 text-sm text-warn">

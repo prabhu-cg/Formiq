@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerAll, beginQuestions, buildBlueprint, idea, startProject, alertBox } from "./helpers";
+import { answerAll, beginQuestions, idea, startProject, alertBox } from "./helpers";
 
 const fail = (code: string, message: string, status = 503, retryAfterSec?: number) => ({
   status,
@@ -72,7 +72,7 @@ test.describe("error states", () => {
     await expect(alertBox(page)).toContainText("The AI provider is busy");
     await expect(page.getByText("Your description is saved")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { name: /Here.s what I understood/ })).toBeVisible();
+    await expect(page.getByText(/Question 1 of/)).toBeVisible();
   });
 
   test("AI not configured is explained in plain language", async ({ page }) => {
@@ -100,7 +100,7 @@ test.describe("error states", () => {
     await expect(alertBox(page)).toContainText("Couldn't reach the server");
     offline = false;
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { name: /Here.s what I understood/ })).toBeVisible();
+    await expect(page.getByText(/Question 1 of/)).toBeVisible();
   });
 
   test("a malformed server response is handled", async ({ page }) => {
@@ -112,29 +112,29 @@ test.describe("error states", () => {
   });
 
   test("question and blueprint failures keep the user's answers and can be retried", async ({ page }) => {
-    await startProject(page);
     let q = 0;
     await page.route("**/api/ai/questions", (route) => (++q === 1 ? route.fulfill(fail("provider_timeout", "That took too long.", 504)) : route.continue()));
-    await page.getByRole("button", { name: /Start the questions/ }).click();
+    await page.goto("/app");
+    await idea(page).fill("Write a blog post about dogs");
+    await page.getByRole("button", { name: "Understand my idea" }).click();
+    await page.waitForURL(/\/project\//);
     await expect(alertBox(page)).toContainText("took too long");
     await page.getByRole("button", { name: /Start the questions/ }).click();
     await expect(page.getByText(/Question 1 of/)).toBeVisible();
-    await answerAll(page);
-
+    // the last answer builds the prompt automatically; the first attempt fails
     let b = 0;
     await page.route("**/api/ai/blueprint", (route) => (++b === 1 ? route.fulfill(fail("invalid_model_output", "The AI returned a response Formiq could not use. Please try again.", 502)) : route.continue()));
-    await page.getByRole("button", { name: /Build my blueprint/ }).first().click();
+    await answerAll(page);
     await expect(alertBox(page)).toContainText("could not use");
     await expect(page.getByText(/\d+ of \d+ answered/)).toBeVisible();
-    await buildBlueprint(page);
+    await page.getByRole("button", { name: /Build my prompt/ }).first().click();
+    await expect(page.getByRole("heading", { name: "Your prompt" })).toBeVisible();
   });
 
   test("a failed refine leaves the current prompt unchanged", async ({ page }) => {
     await startProject(page);
     await beginQuestions(page);
     await answerAll(page);
-    await buildBlueprint(page);
-    await page.getByRole("button", { name: /Approve and generate prompt/ }).click();
     await expect(page.getByRole("heading", { name: "Your prompt" })).toBeVisible();
     const before = await page.getByLabel("Generated prompt text").textContent();
     await page.route("**/api/ai/refine", (route) => route.fulfill(fail("provider_error", "The AI provider is busy.", 502)));
